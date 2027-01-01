@@ -1,0 +1,23 @@
+name: ci
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, labeled, unlabeled] # ael がラベル spec-breaking-ok を確認するため
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  gitleaks:
+    uses: twu-o/.github/.github/workflows/gitleaks.yml@v1.0.0
+
+  ael:
+    uses: twu-o/.github/.github/workflows/ael.yml@v1.0.0
+
+  a11y:
+    uses: twu-o/.github/.github/workflows/a11y.yml@v1.0.0
+    with:
+      pairs: a11y/contrast.json
+      tool: color/contrast.mjs

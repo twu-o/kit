@@ -1,0 +1,10 @@
+# AEL が生成するファイル
+.agents/
+.ael/.gen/
+
+# npm run build で生成するファイル
+tokens.json
+a11y/contrast.json
+
+# 1 行に詰めて書いているデモページ
+*.html
