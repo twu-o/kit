@@ -28,6 +28,6 @@
     "test": "node --test \"color/*.test.mjs\" \"scripts/*.test.mjs\" \"ui-fx/*.test.mjs\" \"plastic-ui/*.test.mjs\""
   },
   "devDependencies": {
-    "playwright": "1.63.0"
+    "playwright": "1.66.1"
   }
 }
