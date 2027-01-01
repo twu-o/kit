@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>デモ｜公開ページのレイアウト</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@700;900&display=swap" rel="stylesheet">
+<style>
+/* レイアウトのルールは ../docs/patterns.md、文字と余白の計算式は ../docs/foundations.md。色はテーマ Vinyl の値（../color/ の計算結果）で、ほかのテーマにも変更できる
+文字: 行の高さ L は 8px（.5rem）の倍数、大きさは L ÷ 1.8 */
+:root{color-scheme:light dark;
+--bg-canvas:light-dark(#f8f7f6,#131824);--bg-surface:light-dark(#ffffff,#1c212e);--bg-hover:light-dark(#f1f0ef,#0f131f);
+--band-dark:light-dark(#2a2929,#262b38);--band-light:light-dark(#ebeae9,#0a0f1a);--mark-dark:color-mix(in srgb,var(--band-dark),#fff 6%);--mark-light:color-mix(in srgb,var(--band-light),var(--bg-surface) 40%);--on-dark:light-dark(#f8f7f6,#d8dfec);
+--text-primary:light-dark(#454444,#b2b7c5);--text-secondary:light-dark(#585756,#999fab);--border-default:light-dark(#dedddc,#262b38);--border-control:light-dark(#929190,#656c7b);
+--accent:#f83366;--on-accent:light-dark(#1e1a16,#181b1f);--decor:light-dark(#f8d0d9,#411d31);--focus:var(--accent);
+--target-min:32px;--frame-max:1024px;--box:12px;--body:1.5rem;--h3:2rem;--h2:2.5rem;--h1:3rem;--display:4rem}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg-canvas);color:var(--text-primary);font:700 calc(var(--body)/1.8)/var(--body) "Noto Sans JP","Hiragino Sans",sans-serif;overflow-x:clip;line-break:strict;text-autospace:normal}
+.text p{text-align:justify}nav,.button,.tile,.cell,.card{user-select:none;-webkit-user-select:none}
+h1,h2,p,ul,dl,dd{margin:0}ul{list-style:none;padding:0}a{color:inherit;text-underline-offset:3px}
+h1{font-size:calc(var(--h1)/1.8);line-height:var(--h1);font-weight:900}h2{font-size:calc(var(--h2)/1.8);line-height:var(--h2);font-weight:900}
+.sub{color:var(--text-secondary)}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+header,footer,main{max-width:calc(var(--frame-max) + 96px);margin-inline:auto;padding-inline:48px}
+header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0 24px;padding-block:16px}
+.name{font-size:calc(var(--h3)/1.8);line-height:var(--h3);font-weight:900}
+nav{display:flex;flex-wrap:wrap;gap:4px}
+nav a{display:flex;align-items:center;min-height:var(--target-min);padding:0 16px;text-decoration:none}
+nav a:not([aria-current]):hover{background:var(--bg-hover)}nav a[aria-current]{background:var(--accent);color:var(--on-accent)}
+footer{display:grid;justify-items:center;gap:12px;padding-block:48px;text-align:center}
+[hidden]{display:none!important}
+.button{display:inline-flex;align-items:center;gap:16px;min-height:var(--target-min);padding:4px 16px;background:var(--accent);color:var(--on-accent);text-decoration:none}
+.button::after{content:"→" / ""}
+.a{--c:#f83366}.b{--c:#8076ff}.c{--c:#00aa41}.d{--c:#d17000}.e{--c:#0098d9}
+.tile,.mark,.portrait{background:color-mix(in srgb,var(--c) 52%,#1e1e1e);color:#fff}
+/* 1. 表紙型 */
+.hero{position:relative;display:grid;place-content:center;justify-items:center;gap:8px;min-height:256px;padding:32px 24px;background:var(--band-dark);color:var(--on-dark);text-align:center}
+.hero>*{position:relative}.hero h1{font-size:calc(var(--display)/1.8);line-height:var(--display)}
+.hero .mosaic{position:absolute;inset:0;display:grid;grid-template:1fr 1fr/repeat(3,1fr)}
+.mosaic i:nth-child(odd){background:var(--mark-dark)}
+.front{display:grid;gap:24px;padding:32px 0 48px}.front+.front{border-top:1px solid var(--border-default)}
+.heading{position:relative;overflow-x:clip;display:grid;justify-items:center;padding-block:64px 24px;text-align:center;isolation:isolate}
+.heading::before{content:"";position:absolute;top:4px;left:50%;z-index:-1;width:192px;aspect-ratio:1;translate:-84% 0;border-radius:50%;background:var(--decor)}
+.front+.front .heading::before{translate:-16% 0}
+.english{font-size:calc(var(--display)/1.8);font-weight:900;line-height:var(--display)}.heading h2{font-size:calc(var(--h3)/1.8);line-height:var(--h3)}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px 24px}.wide{grid-column:1/-1}
+.tile{position:relative;overflow:hidden;display:flex;align-items:flex-end;height:100%;min-height:128px;text-decoration:none}.wide .tile{min-height:128px}
+.initial{position:absolute;top:-.2em;right:.1em;font-size:7rem;font-weight:900;line-height:1.2;color:color-mix(in srgb,var(--c) 86%,#1e1e1e)}
+.caption{position:relative;display:grid;width:100%;padding:32px 16px 12px;background:linear-gradient(transparent,#00000080 70%)}.caption b{font-size:calc(var(--h3)/1.8);line-height:var(--h3)}
+.tile:hover::after{content:"";position:absolute;inset:0;background:#ffffff1f}
+.table{display:grid;grid-template-columns:repeat(3,1fr);gap:4px 12px;padding:16px;background:var(--band-light)}
+.cell{display:flex;align-items:center;gap:12px;min-height:48px;padding:6px 12px;background:var(--bg-surface);text-decoration:none}.cell .sub{display:block}
+.cell:hover,.card:hover{background:var(--bg-hover)}
+.mark{display:grid;place-items:center;flex:none;width:32px;height:32px}
+/* 2. 帯型 */
+.band{position:relative;overflow:clip;display:grid;gap:24px;padding:48px 64px 48px;background:var(--band-light)}
+.band>*{position:relative}
+.band::before{content:"";position:absolute;top:-24px;right:-16px;width:256px;aspect-ratio:1;border:64px solid var(--mark-light);border-radius:50%}
+.band.dark{background:var(--band-dark);color:var(--on-dark)}.band.dark::before{border-color:var(--mark-dark)}
+.profile{display:grid;grid-template-columns:192px 1fr;gap:24px 48px;align-items:start}
+.portrait{display:grid;place-items:center;aspect-ratio:1;font-size:6rem;font-weight:900}
+.text{display:grid;gap:16px;max-width:640px}
+.box,.card{border-radius:var(--box);background:var(--bg-surface);color:var(--text-primary)}.box{padding:16px 24px}
+.box div{display:grid;grid-template-columns:6em 1fr}
+.card{display:flex;align-items:center;gap:16px;min-height:64px;padding:8px 24px;text-decoration:none}
+@media (any-pointer:coarse){:root{--target-min:48px}}
+/* ブレークポイントは 512 と 1024 の 2 つだけ */
+@media (max-width:1023px){.grid,.table{grid-template-columns:repeat(2,1fr)}.grid{gap:12px}}
+@media (max-width:511px){:root{--body:2rem;--h1:2.5rem;--display:3rem}main{padding-inline:0}header,footer{padding-inline:16px}header{padding-block:8px}.front{padding:24px 16px 32px}.band{gap:16px;padding:32px 16px}.band::before{width:192px;border-width:32px}.table{margin-inline:-16px}.hero{min-height:192px}.profile{grid-template-columns:1fr}.portrait{width:128px;font-size:4rem}.table,.cards{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><span class="name">サンプルページ</span><nav aria-label="レイアウトの切り替え"><a href="#front">表紙型</a><a href="#detail">帯型</a></nav></header>
+<main>
+<div id="view-front">
+<div class="hero"><div class="mosaic" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div><p>キャッチコピー</p><h1>ページの名前</h1><p>ページの内容を1文で説明します。</p></div>
+<section class="front"><div class="heading"><span class="english" lang="en" aria-hidden="true">GROUPS</span><h2>グループ</h2></div><ul class="grid"><li class="wide"><a class="tile a" href="#detail"><span class="initial" aria-hidden="true">あ</span><span class="caption"><b>あおば</b><span>3件</span></span></a></li><li class="wide"><a class="tile b" href="#detail"><span class="initial" aria-hidden="true">い</span><span class="caption"><b>いずみ</b><span>3件</span></span></a></li><li class="wide"><a class="tile c" href="#detail"><span class="initial" aria-hidden="true">う</span><span class="caption"><b>うみべ</b><span>3件</span></span></a></li><li><a class="tile d" href="#detail"><span class="initial" aria-hidden="true">え</span><span class="caption"><b>えんがわ</b><span>3件</span></span></a></li><li><a class="tile e" href="#detail"><span class="initial" aria-hidden="true">お</span><span class="caption"><b>おがわ</b><span>3件</span></span></a></li><li><a class="tile a" href="#detail"><span class="initial" aria-hidden="true">か</span><span class="caption"><b>かざみ</b><span>3件</span></span></a></li></ul></section>
+<section class="front"><div class="heading"><span class="english" lang="en" aria-hidden="true">ITEMS</span><h2>すべての項目</h2></div><ul class="table"><li><a class="cell" href="#detail"><span class="mark a" aria-hidden="true">あ</span><span><b>項目1</b><span class="sub">あおば</span></span></a></li><li><a class="cell" href="#detail"><span class="mark b" aria-hidden="true">い</span><span><b>項目2</b><span class="sub">いずみ</span></span></a></li><li><a class="cell" href="#detail"><span class="mark c" aria-hidden="true">う</span><span><b>項目3</b><span class="sub">うみべ</span></span></a></li><li><a class="cell" href="#detail"><span class="mark d" aria-hidden="true">え</span><span><b>項目4</b><span class="sub">えんがわ</span></span></a></li><li><a class="cell" href="#detail"><span class="mark e" aria-hidden="true">お</span><span><b>項目5</b><span class="sub">おがわ</span></span></a></li><li><a class="cell" href="#detail"><span class="mark a" aria-hidden="true">か</span><span><b>項目6</b><span class="sub">かざみ</span></span></a></li></ul></section>
+</div>
+<div id="view-detail" hidden>
+<section class="band dark"><div><a href="#front">一覧へ戻る</a></div><h1>あおば</h1><div class="profile"><div class="portrait a" aria-hidden="true">あ</div><div class="text"><p>この項目の説明を書きます。1行が長くなりすぎないように、幅を制限します。</p><dl class="box"><div><dt class="sub">種類</dt><dd>サンプル</dd></div><div><dt class="sub">開始日</dt><dd>2026-12-31</dd></div></dl></div></div></section>
+<section class="band"><h2>項目</h2><ul class="grid cards"><li><a class="card" href="#detail"><span class="sub">01</span><b>項目1</b></a></li><li><a class="card" href="#detail"><span class="sub">02</span><b>項目2</b></a></li><li><a class="card" href="#detail"><span class="sub">03</span><b>項目3</b></a></li><li><a class="card" href="#detail"><span class="sub">04</span><b>項目4</b></a></li><li><a class="card" href="#detail"><span class="sub">05</span><b>項目5</b></a></li></ul></section>
+</div>
+</main>
+<footer><p class="name">サンプルページ</p><p>注意書きを、ここに1文で書きます。</p><a class="button" href="#front">先頭へ戻る</a></footer>
+<script>
+function show(){const id=location.hash==="#detail"?"detail":"front";for(const name of["front","detail"])document.getElementById("view-"+name).hidden=name!==id;for(const link of document.querySelectorAll("nav a"))link.hash==="#"+id?link.setAttribute("aria-current","page"):link.removeAttribute("aria-current");scrollTo(0,0)}
+addEventListener("hashchange",show);show();
+</script>
+</body>
+</html>

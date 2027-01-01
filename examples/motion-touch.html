@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>動きのデモ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* 色はテーマ Enamel の値（color/ の計算結果） */
+:root{color-scheme:light dark;--bg:light-dark(#faf7f8,#22252a);--card:light-dark(#ffffff,#2c2f34);--ink:light-dark(#474445,#c4c8cf);--mute:light-dark(#595757,#aaaeb4);--well:light-dark(#edeaeb,#191c20);--disp:#16433d;--dfg:#5cf3e1;--danger:#f96c4b;--on-danger:#1f191b;--focus:light-dark(#d46182,#f982a2);--shade:light-dark(#0006,#00000080);
+--press:96ms;--hover:128ms;--snap:192ms;--view:256ms;--special:384ms;
+--push:cubic-bezier(.1,.5,.5,1);--tsume:cubic-bezier(.16,1,.3,1)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+/* 上部に固定した帯に、フォーカスした要素が隠れないようにする（帯の高さ＋余白） */
+html{scroll-padding-top:80px}@media (max-width:640px){html{scroll-padding-top:128px}}@media (max-width:380px){html{scroll-padding-top:176px}}
+body{margin:0;text-autospace:normal;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans JP",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+header{background:var(--disp);color:var(--dfg);padding:28px 18px 22px}
+header .in,main{max-width:760px;margin:0 auto}
+h1{font:900 34px/1.05 "Noto Sans JP";margin:0 0 8px}
+header p{margin:0;color:#c9f8ea;font-size:15px}
+main{padding:16px 14px 60px;display:grid;gap:16px}
+section{background:var(--card);border-radius:20px;padding:16px;box-shadow:0 0 12px var(--shade)}
+h2{font-size:19px;margin:0 0 2px}
+.how{color:var(--mute);font-size:14px;margin:0 0 12px}
+.spec{font:12px/1.5 "JetBrains Mono",monospace;color:var(--mute);margin:8px 0 0}
+.stage{position:relative;background:var(--well);border-radius:14px;touch-action:none;user-select:none;-webkit-user-select:none;overflow:hidden}
+button{font:700 15px "Noto Sans JP";border:0;border-radius:12px;min-height:44px;padding:0 16px;background:var(--ink);color:var(--bg);cursor:pointer}
+button:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.chip{position:absolute;left:0;top:0;width:var(--s);height:var(--s);border-radius:12px;display:grid;place-items:end start;padding:6px;font-size:11px;font-weight:700;color:#1f191b;box-shadow:0 0 6px var(--shade);transition:transform var(--snap) var(--tsume);will-change:transform}
+.chip.drag{transition:none;z-index:5;outline:2px solid var(--focus);outline-offset:2px}
+.slot{position:absolute;width:var(--s);height:var(--s);border-radius:12px;background:#0000000d;box-shadow:inset 0 0 6px var(--shade);transition:transform var(--snap) var(--tsume),background-color var(--hover) var(--tsume)}
+.slot.hot{background:#5cf3e155}
+.chip[aria-pressed=true]{outline:2px solid var(--focus);outline-offset:2px}
+.mark{position:absolute;width:12px;height:12px;margin:-6px 0 0 -6px;pointer-events:none;z-index:9}
+.mark::before,.mark::after{content:"";position:absolute;background:var(--ink);left:5.25px;top:0;width:1.5px;height:12px}.mark::after{transform:rotate(90deg)}
+.mark.inv::before,.mark.inv::after{background:#fff}
+/* スライダー */
+.sl{height:100px}
+.track{position:absolute;left:24px;right:24px;top:56px;height:4px;border-radius:2px;background:var(--mute)}
+.tick{position:absolute;top:-10px;width:2px;height:24px;margin-left:-1px;background:var(--mute);transition:transform var(--hover) var(--tsume)}
+.tick.on{transform:scaleY(1.4);background:var(--ink)}
+.fineband{position:absolute;left:0;right:0;top:14px;height:10px;opacity:0;transform:translateY(-6px);transition:opacity var(--snap) var(--tsume),transform var(--snap) var(--tsume);background:repeating-linear-gradient(90deg,var(--ink) 0 1px,transparent 1px 6px)}
+.fine .fineband{opacity:.6;transform:none}
+.thumb{position:absolute;top:-16px;width:36px;height:36px;margin-left:-18px;border-radius:50%;background:var(--ink);box-shadow:0 0 8px #0005}
+.val{position:absolute;left:24px;top:10px;font:700 18px "JetBrains Mono",monospace}
+.mode{position:absolute;right:24px;top:12px;font:700 12px "JetBrains Mono",monospace;color:var(--mute)}
+/* ケーブル */
+.cb{height:200px}
+.cb svg{position:absolute;inset:0;width:100%;height:100%;color:var(--ink)}
+.jack{position:absolute;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:14px;background:var(--card);display:grid;place-items:center;font:700 12px "JetBrains Mono";box-shadow:0 0 6px #0003}
+.jack i{width:18px;height:18px;border-radius:50%;background:#0006;box-shadow:inset 0 0 6px var(--shade);transition:background-color var(--hover) var(--tsume)}
+.jack.hot i,.jack.on i{background:var(--dfg)}
+/* 引きちぎる */
+.tr{height:280px}
+.base{position:absolute;left:50%;top:22px;width:90px;height:16px;margin-left:-45px;border-radius:8px;background:#0003}
+.lim{position:absolute;left:12px;right:12px;top:236px;border-top:2px dashed var(--danger);opacity:.7}
+.lim span{position:absolute;right:0;top:2px;font-size:12px;color:var(--mute)}
+/* 安全カバー */
+.cv{height:230px;display:grid;grid-template-columns:1fr 1fr;align-items:center;justify-items:center;padding:16px}
+.sw{position:relative;width:70px;height:120px;border-radius:14px;background:#2a2d31;box-shadow:inset 0 0 6px #000}
+.lever{position:absolute;left:23px;width:24px;height:56px;border-radius:12px;background:var(--danger);top:56px;transition:top var(--snap) var(--tsume);box-shadow:0 0 6px #0006}
+.lever::after{content:"";position:absolute;inset:0 -10px}
+.sw.on .lever{top:8px}
+.cover{z-index:1;position:absolute;inset:-8px;border-radius:18px;background:#9fd9ff38;border:2px solid #9fd9ffaa;transform-origin:50% 0;transition:transform var(--view) var(--tsume)}
+.sw.open .cover{z-index:0;transform:perspective(300px) rotateX(78deg)}
+.go{width:110px;height:110px;border-radius:50%;background:#666;color:#fff;font-size:17px;transition:background-color var(--hover) var(--tsume)}
+.go.arm{background:var(--danger);color:var(--on-danger)}
+.cvst{position:absolute;left:12px;top:8px;font:700 12px "JetBrains Mono",monospace;color:var(--mute)}
+/* 長押し */
+.lp{height:200px;display:grid;place-items:center}
+.lock{position:relative;width:160px;height:72px;border-radius:16px;background:var(--danger);color:var(--on-danger);font-weight:900;display:grid;place-items:center;box-shadow:0 0 6px var(--shade)}
+.lock svg{position:absolute;inset:-10px;width:180px;height:92px;pointer-events:none;overflow:visible}
+.shard{position:absolute;width:12px;height:12px;background:var(--danger);border-radius:2px;pointer-events:none}
+/* タメとツメ */
+.tt{height:220px;display:grid;place-items:center;cursor:pointer}
+.core{width:84px;height:84px;border-radius:16px;background:var(--dfg);position:relative}
+.ray{position:absolute;left:50%;top:50%;width:2px;height:16px;margin-left:-1px;background:var(--dfg);opacity:0}
+.sq{position:absolute;left:50%;top:50%;width:120px;height:120px;margin:-60px;border:2px solid var(--dfg);border-radius:6px;opacity:0}
+.note{font-size:13px;color:var(--mute);margin:6px 0 0}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:6px 4px;border-bottom:1px solid #0001;text-align:left;vertical-align:top}th{color:var(--mute);font-weight:400}
+td:nth-child(2),td:nth-child(3),td:nth-child(4){font-family:"JetBrains Mono",monospace;font-size:12px}
+/* 動きを減らす設定: 位置・大きさ・回転は変えず、色と不透明度だけを変える。時間と長押しの手順は変えない */
+.rm *,.rm *::before,.rm *::after{transition-property:opacity,background-color,box-shadow,color,border-color,visibility!important}
+.lt{position:relative;isolation:isolate;min-height:168px;padding:24px;border-radius:24px 0;background:light-dark(#2c292a,#36393e);color:light-dark(#faf7f8,#eef3f9);display:grid;gap:8px;align-content:start;overflow:hidden}.lt b{font-size:22px}.lt canvas{position:absolute;inset:0;z-index:-1;width:100%;height:100%;opacity:.8;-webkit-mask-image:linear-gradient(100deg,#0002 45%,#000 90%);mask-image:linear-gradient(100deg,#0002 45%,#000 90%)}
+[data-lt]{background:transparent;color:var(--ink);border:1px solid light-dark(#949192,#787c82)}[data-lt][aria-pressed=true]{background:light-dark(#fae0e7,#4d3842);border-color:var(--focus)}
+@media (forced-colors:active){.lt canvas{display:none}}
+@media (prefers-reduced-motion:reduce){:root:not(.rm-off) *,:root:not(.rm-off) *::before,:root:not(.rm-off) *::after{transition-property:opacity,background-color,box-shadow,color,border-color,visibility!important}:root:not(.rm-off) .spin{display:none}}
+/* 切り替え */
+.ctl{position:sticky;top:0;z-index:40;background:var(--bg);border-bottom:1px solid #0001;padding:8px 14px}
+.ctl .in{max-width:760px;margin:0 auto;display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center}
+.seg{display:flex;gap:4px;align-items:center;flex-wrap:wrap}.seg>span{font-size:13px;color:var(--mute);margin-right:2px}
+.seg button{min-height:44px;padding:0 12px;font-size:13px;background:var(--well);color:var(--ink)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.spec b{font-weight:700}
+.nu{display:flex;align-items:baseline;gap:4px;margin:12px 0;font-weight:800}.nuv{font-size:48px;font-variant-numeric:tabular-nums;display:inline-block}.nuu{font-size:36px}
+/* ⑫ 基本の表示・非表示 */
+.demo{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-start}
+.anc{position:relative}
+.tip{position:absolute;left:0;bottom:calc(100% + 6px);white-space:nowrap;background:var(--ink);color:var(--bg);font-size:13px;padding:6px 10px;border-radius:8px;opacity:0;visibility:hidden;transform:translateY(4px);pointer-events:none;transition:opacity var(--press) var(--tsume),transform var(--press) var(--tsume),visibility 0s var(--press)}
+.tip.on{opacity:1;visibility:visible;transform:none;transition:opacity var(--hover) var(--tsume),transform var(--hover) var(--tsume),visibility 0s}
+.menu{position:absolute;left:0;top:calc(100% + 6px);z-index:20;min-width:180px;display:grid;padding:6px;border-radius:12px;background:var(--card);box-shadow:0 0 16px #0003;opacity:0;visibility:hidden;transform:scale(.96);transform-origin:top left;transition:opacity var(--press) var(--tsume),transform var(--press) var(--tsume),visibility 0s var(--press)}
+.menu.on{opacity:1;visibility:visible;transform:none;transition:opacity var(--hover) var(--tsume),transform var(--hover) var(--tsume),visibility 0s}
+@media (max-width:359px){.menu{left:auto;right:0;transform-origin:top right}}
+.menu button{background:transparent;color:var(--ink);text-align:left;font-weight:400}.menu button:hover{background:var(--well)}
+dialog.dlg{border:0;border-radius:20px;padding:20px;width:min(92vw,420px);background:var(--card);color:var(--ink);opacity:0;transform:translateY(8px);transition:opacity var(--hover) var(--tsume),transform var(--hover) var(--tsume)}
+dialog.dlg.on{opacity:1;transform:none;transition-duration:var(--view)}
+dialog.dlg::backdrop{background:#0006;opacity:0;transition:opacity var(--hover,128ms) cubic-bezier(.16,1,.3,1)}
+dialog.dlg.on::backdrop{opacity:1;transition-duration:var(--view,256ms)}
+dialog.dlg h3{margin:0 0 6px;font-size:18px}
+.toasts{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:50;display:grid;gap:8px;width:min(92vw,380px)}
+.toast{display:flex;gap:10px;align-items:center;justify-content:space-between;background:var(--ink);color:var(--bg);border-radius:12px;padding:10px 14px;font-size:14px;opacity:0;transform:translateY(8px);transition:opacity var(--hover) var(--tsume),transform var(--hover) var(--tsume)}
+.toast.on{opacity:1;transform:none;transition:opacity var(--view) var(--tsume),transform var(--view) var(--tsume)}
+.toast button{min-height:44px;background:var(--bg);color:var(--ink);font-size:13px}
+.acc{width:100%;margin-top:12px;border-top:1px solid #0002}
+.ah{width:100%;display:flex;justify-content:space-between;align-items:center;background:transparent;color:var(--ink);border-radius:0;border-bottom:1px solid #0002;padding:0 4px}
+.chev{display:inline-block;transition:transform var(--view) var(--tsume)}.ah[aria-expanded=true] .chev{transform:rotate(180deg)}
+.ab{display:grid;grid-template-rows:0fr;transition:grid-template-rows var(--view) var(--tsume)}.ab>div{overflow:hidden;opacity:0;transition:opacity var(--view) var(--tsume)}
+.ab.on{grid-template-rows:1fr}.ab.on>div{opacity:1}.ab p{margin:8px 4px 12px;color:var(--mute);font-size:14px}
+.ld{display:flex;gap:8px;align-items:center;min-height:44px;font-size:14px;color:var(--mute)}
+.spin{width:20px;height:20px;border-radius:50%;border:3px solid color-mix(in srgb,currentColor 22%,transparent);border-top-color:currentColor;animation:spin 1024ms linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}.rm .spin{display:none}
+</style>
+</head>
+<body>
+<header><div class="in"><h1>動きのデモ</h1><p>元に戻せる操作は磁石のように吸い付き、元に戻せない操作は押し返します。時間は移動距離から計算し、速く始まって最後に吸い付くように止まるイージングを使います。13種類の動きと、どの部品にも使う表示・非表示の動きを試せます。</p></div></header>
+<div class="ctl" role="region" aria-label="デモの切り替え"><div class="in">
+<div class="seg" role="group" aria-label="動きを減らす"><span>動きを減らす</span><button data-rm="auto" aria-pressed="true">端末に合わせる</button><button data-rm="on" aria-pressed="false">減らす</button><button data-rm="off" aria-pressed="false">減らさない</button></div>
+</div></div>
+<main>
+<section><h2>① 起動のカスケード出現</h2><p class="how">左上から16 msずつずれて、少し縮んだ状態から元の大きさで表示されます。</p>
+<div class="stage" id="cas"></div><div class="row"><button id="casBtn" aria-label="再生(起動のカスケード出現)">再生</button></div>
+<p class="spec">Hidden →(i×<b>16</b> ms)→ 縮小.92・下6 px →(<b>192</b> ms tsume)→ Seated / 全体384 ms以内</p></section>
+
+<section><h2>② マグネティック・ホバー</h2><p class="how">画面に指を置いたまま、チップの上をなぞってください。マウスは乗せるだけです。近づくほど少しくぼみ、押すと深くくぼみます。大きさと位置は変わりません。</p>
+<div class="stage" id="hv" style="height:140px"></div>
+<p class="spec">距離48 px→0で くぼみの深さ0→1/2を連続で変える / 押すと深さ1(<b>96</b> ms)</p></section>
+<section><h2>③ ドラッグで入れ替え</h2><p class="how">チップをドラッグしてください。1マス以内に入ると枠が光り、移動先の枠が4 px近づきます。チップの上にドロップすると入れ替わります。<br><small>ドラッグを使わない方法：チップをタップして選び、移動先のマスをタップ。キーボードは、チップを選んで矢印キーで隣のマスと入れ替え。</small></p>
+<div class="stage" id="sw"></div>
+<p class="spec">Drag →(1マス以内)→ Near →(受け手4 px)→ Pull →(<b>192</b> ms tsume)→ Locked + 十字</p></section>
+
+<section><h2>④ 合体 と 弾き</h2><p class="how">左のチップを右の2つに近づけてください。「保存」とは粒が行き来して合体し、「再生」には斜めに弾かれます。<br><small>ドラッグを使わない方法：下のボタンで近づける。</small></p>
+<div class="stage" id="fu" style="height:200px"></div><div class="row"><button id="fuOk">保存に近づける</button><button id="fuNg">再生に近づける</button><button id="fuBtn" aria-label="元に戻す(合体と弾き)">元に戻す</button></div>
+<p class="spec">相性○: Near →(互いに4 px)→ Pull：粒 → <b>384</b> ms(タメ → ツメ)→ Fused / 相性×: push 192 ms → tsume 192 ms</p></section>
+<section><h2>⑤ パッチケーブル接続</h2><p class="how">出力から指で線を引き出し、入力に近づけてください。入力から24 px以内でつながります。つながった入力をタップすると外れます。<br><small>ドラッグを使わない方法：入力をタップするか、選んでSpace / Enterでつなぐ・外す。</small></p>
+<div class="stage cb" id="cb"><svg id="cbs"></svg><div class="jack" id="jo" style="left:20%;top:50%">出力<i></i></div><div class="jack" id="ji" role="button" tabindex="0" aria-pressed="false" aria-label="入力1につなぐ" style="left:80%;top:30%">入力<i></i></div><div class="jack" id="ji2" role="button" tabindex="0" aria-pressed="false" aria-label="入力2につなぐ" style="left:80%;top:72%">入力<i></i></div></div>
+<p class="spec">線は指に遅れなく付く直線 →(入力の 24 px以内)→ Near →(<b>192</b> ms tsume)→ Connected + 十字</p></section>
+
+<section><h2>⑥ 目盛りに吸い付くスライダー</h2><p class="how">つまみを左右に。目盛りの間隔の30 %以内に入ると中心へ寄ります。押さえたまま指を24 px以上下へずらすと精密モード(横の移動×0.01)。一番下まで下げた位置から12 px上げれば、元の高さまで戻さなくても通常の動きに戻ります。<br><small>ドラッグを使わない方法：目盛りをタップ。キーボードは、つまみを選んで矢印キーで1ずつ、Shift + 矢印キーで0.01ずつ、Home / Endで端へ。</small></p>
+<div class="stage sl" id="sl"><div class="val" id="slv">5.00</div><div class="mode" id="slm">ふつう</div><div class="track" id="slt"><div class="fineband"></div><div class="thumb" id="slh" role="slider" tabindex="0" aria-label="値" aria-valuemin="0" aria-valuemax="10" aria-valuenow="5"></div></div></div>
+<p class="spec">Near：目盛り1→1.4倍(<b>128</b> ms tsume) → Seated / 精密：下へ24 pxで噛み合う(<b>192</b> ms tsume)/ 一番下から上へ12 pxで戻る</p></section>
+
+<section><h2>⑦ 端のレールに吸着</h2><p class="how">チップを右へ投げてください。滑って減速し、右端のレールの48 px以内に入ると吸い付いて縦に並びます。<br><small>ドラッグを使わない方法：「移動」を押す。</small></p>
+<div class="stage" id="rl" style="height:240px"><div id="rlr" style="position:absolute;right:10px;top:12px;bottom:12px;width:6px;border-radius:3px;background:#0003;transition:background-color var(--hover)"></div></div><div class="row"><button id="rlGo" aria-label="移動(端のレールへ)">移動</button><button id="rlBtn" aria-label="元に戻す(端のレール)">元に戻す</button></div>
+<p class="spec">Fling → 速度×0.92/フレーム →(レール48 px以内)→ Pull：レールが光る →(<b>192</b> ms tsume)→ Docked</p></section>
+<section><h2>⑧ ワイヤーを引きちぎって削除</h2><p class="how">チップを下へ引っ張ってください。抵抗があり、指の動きの0.4倍しか動きません。赤い線を越えると線が赤くなって震え、そのまま192 ms経つと切れます。途中で離すと台座へ戻ります。<br><small>ドラッグを使わない方法：「外す」を約1秒(1024 ms)押し続ける(Space / Enterでも可)。</small></p>
+<div class="stage tr" id="tr"><div class="base"></div><svg id="trs" style="position:absolute;inset:0;width:100%;height:100%;color:var(--ink)"></svg><div class="lim"><span>限界線</span></div></div><div class="row"><button id="trHold" aria-description="押し続けると実行します">外す</button><button id="trBtn" aria-label="元に戻す(切れたチップ)">元に戻す</button></div>
+<p class="spec">Pull(d×0.4) → Limit：赤・左右2 px →(192 ms保つ)→ Tear(192 ms tsume)+ 十字 / 離す → 192 ms tsume</p></section>
+
+<section><h2>⑨ 安全カバー+赤いスイッチ</h2><p class="how">① カバーをタップして上げる → ② 赤いレバーを上げる → ③ 実行。1回の操作で進むのは1段階だけです。準備前に実行ボタンを押すと、押し返されます。10秒間操作しないとロックに戻ります。<br><small>キーボード：カバー・レバー・実行の順に選んでSpace / Enter。</small></p>
+<div class="stage cv"><span class="cvst" id="cvst" role="status">閉じています</span><div class="sw" id="cvs"><div class="cover" id="cvc" role="button" tabindex="0" aria-expanded="false" aria-label="安全カバー"></div><div class="lever" id="cvl" role="button" tabindex="-1" aria-pressed="false" aria-label="赤いレバー"></div></div><button class="go" id="cvg">実行</button></div>
+<p class="spec">Locked →(<b>256</b> ms tsume)→ Open →(<b>192</b> ms tsume)→ Armed →(押す<b>96</b> ms)→ Run</p></section>
+
+<section><h2>⑩ 押し返しと長押しでの確定</h2><p class="how">タップすると斜め後ろへ押し返されます。約1秒(1024 ms)長押しすると円が一周し、封印が砕けます。長押し中に指が16 px以上動くとキャンセルします。<br><small>キーボード：選んでSpaceかEnterを約1秒(1024 ms)押し続ける。</small></p>
+<div class="stage lp" id="lp"><div class="lock" id="lk" tabindex="0" role="button" aria-label="すべて消去。約1秒(1024 ms)押し続けると確定。キーボードはSpaceかEnterを押し続ける">すべて消去<svg viewBox="0 0 180 92"><rect id="lkr" x="2" y="2" width="176" height="88" rx="24" fill="none" stroke="currentColor" stroke-width="3" pathLength="100" stroke-dasharray="0 100"/></svg></div></div>
+<p class="spec">Tap →(push 192 ms)→ 斜め4 px →(tsume 192 ms)→ 元へ / Hold <b>1024</b> ms linear → Break(<b>384</b> ms tsume)</p></section>
+
+<section><h2>⑪ タメとツメ</h2><p class="how">タップすると、中央へ縮んだ後(タメ)、四角が45°回り、8方向へ線が飛びます(ツメ)。</p>
+<div class="stage tt" id="tt" role="button" tabindex="0" aria-label="タメとツメを見る"><div class="core" id="ttc"></div></div>
+<p class="spec">全体<b>384</b> ms：タメ35 %(縮小0.85) → ツメ65 %。曲線は両方tsume</p></section>
+
+<section><h2>⑫ 基本の表示・非表示(全部品共通)</h2><p class="how">ツールチップ・メニュー・ダイアログ・通知・開閉・読み込みの動きです。表示するときより短い時間で消し、操作した場所の近くから表示します。上の「動きを減らす」をオンにすると、不透明度だけが変わります。</p>
+<div class="demo">
+<span class="anc"><button id="tipB" aria-describedby="tip">ツールチップ</button><span class="tip" id="tip" role="tooltip">短い説明をここに表示します</span></span>
+<span class="anc"><button id="mB" aria-haspopup="menu" aria-expanded="false" aria-controls="mn">メニュー ▾</button><span class="menu" id="mn" role="menu"><button role="menuitem">名前を変更</button><button role="menuitem">複製</button><button role="menuitem">エクスポート</button></span></span>
+<button id="dB">ダイアログ</button>
+<button id="toB">通知</button><button id="toA">通知(ボタン付き)</button>
+</div>
+<div class="acc"><button class="ah" id="acB" aria-expanded="false" aria-controls="acP">開閉する欄<span class="chev" aria-hidden="true">▾</span></button><div class="ab" id="acP" role="region" aria-labelledby="acB" inert><div><p>開いたときに表示する内容です。高さが変わり、矢印が回ります。動きを減らす設定では、高さはすぐに切り替わり、内容の不透明度だけが変わります。</p></div></div></div>
+<div class="row"><button id="ldL">読み込み(1.5秒)</button><button id="ldS">読み込み(0.3秒)</button></div>
+<div class="ld" id="ld" role="status"></div>
+<p class="spec">ツールチップ・メニュー：表示 <b>128</b> ms / 非表示 <b>96</b> ms(tsume)。ダイアログ・通知：表示 <b>256</b> ms / 非表示 <b>128</b> ms。開閉：<b>256</b> ms。読み込み中：512 ms以上かかるときだけ、1周1024 ms(linear)。通知は、ボタンの付いたものも3072 ms + 1文字128 msで消え、ホバー中とフォーカス中は時間の経過を止める。すべてに閉じるボタンを付ける。</p>
+<dialog class="dlg" id="dlg" aria-labelledby="dlgT"><h3 id="dlgT">ダイアログ</h3><p class="how">背景の覆いは不透明度だけを変え、本体は下から8 px上がって表示されます。Escでも閉じます。</p><div class="row"><button id="dC">閉じる</button></div></dialog>
+<div class="toasts" role="status" aria-live="polite" id="toasts"></div></section>
+
+<section><h2>⑬ 結果の数字が決まる</h2><p class="how">「再生」を押すと、数字が0から数え上がり、最後の桁が止まる瞬間だけ2 px沈んで戻ります。動きを減らす設定では数え上げず、最後の数字を不透明度の変化だけで表示します。</p>
+<div class="row"><button id="nuB" aria-label="再生(結果の数字)">再生</button></div>
+<div class="nu" aria-live="polite"><span class="nuv" id="nuV">0</span><span class="nuu">点</span></div>
+<p class="spec">数え上がり：tsumeで <b>384</b> ms → 止まる瞬間に2 px沈んで戻る128 ms(tsume)。数字は等幅(tabular-nums)。</p></section>
+
+<section><h2>⑭ 光の筋</h2><p class="how">「再生」を押すと、光る細い線が現れ、少し止まってから、粒になって消えます。公開ページを開いたときに、暗い見出しパネルの背景で1回だけ使う装飾です。動きを減らす設定では表示しません。</p>
+<div class="lt" id="lt"><canvas id="ltC" aria-hidden="true"></canvas><b>見出し</b><span>文字と重なる側は、光を薄くします。</span></div>
+<div class="row"><button id="ltB" aria-label="再生(光の筋)">再生</button><button data-lt="f" aria-pressed="true">直角の枠</button><button data-lt="v" aria-pressed="false">縦の線</button><button data-lt="r" aria-pressed="false">輪</button></div>
+<p class="spec">現れる192 ms(tsume) → 止まる384 ms → 粒になって薄れる768 ms。何本か出すときは96 msずつずらし、全体で2秒以内。操作への反応ではないので、384 msの上限は適用しません(再生中も操作できます)。</p></section>
+
+<section><h2>時間とイージング</h2>
+<table id="tbl"><tr><th>動き</th><th>時間</th><th>曲線</th></tr>
+<tr><td>すべての移動</td><td>24 × √距離(px)。96〜384 ms</td><td>tsume (.16,1,.3,1)</td></tr>
+<tr><td>押す(16 pxまで)</td><td>96 ms</td><td>tsume</td></tr>
+<tr><td>吸着・入れ替え・スイッチ・接続・十字マーカー(64 pxくらい)</td><td>192 ms</td><td>tsume</td></tr>
+<tr><td>カバー・パネル・ダイアログの開閉(114 pxくらい)</td><td>256 ms</td><td>tsume</td></tr>
+<tr><td>起動・合体・削除・封印を破る(256 pxから)</td><td>384 ms</td><td>tsume</td></tr>
+<tr><td>色や濃さだけの変化・非表示</td><td>128 ms</td><td>tsume</td></tr>
+<tr><td>危険操作を軽く押した</td><td>192 → 192 ms</td><td>push (.1,.5,.5,1) → tsume</td></tr>
+<tr><td>危険操作の確定</td><td>1024 ms</td><td>linear</td></tr>
+<tr><td>カスケードの間隔</td><td>16 ms</td><td>—</td></tr>
+<tr><td>読み込み中の1周</td><td>1024 ms</td><td>linear</td></tr></table>
+<p class="note">揺れ戻し・行き過ぎ・ばねの揺れは使いません。値のルールはdocs/foundations.mdの「動き」にあります。</p></section>
+</main>
+<script>
+{
+const $=i=>document.getElementById(i);
+/* 時間 = 24 × √距離（96〜384ms）。よく使う距離には名前を付ける: press 16px・snap 64px・view 114px・special 256px から。hover は色や濃さだけの変化（docs/foundations.md の「動き」）。CSS の変数と同じ値 */
+const T={press:96,hover:128,snap:192,view:256,special:384,stagger:16,hold:1024};
+let RM=false,rmPref='auto';const mq=matchMedia('(prefers-reduced-motion: reduce)');
+/* 動きを減らす設定: 位置・大きさ・回転の動きを外し、不透明度だけにする（時間は同じ）。不透明度の変化がない動きは、薄くなって元に戻る変化に置き換える */
+const A=(el,fr,o)=>{if(RM){fr=fr.map(f=>{const g={...f};delete g.transform;return g});if(!fr.some(f=>'opacity' in f))fr=[{opacity:1},{opacity:.55},{opacity:1}]}return el.animate(fr,o)};
+const PUSH='cubic-bezier(.1,.5,.5,1)',TSUME='cubic-bezier(.16,1,.3,1)';
+/* チップの背景色（chart/n）。上の文字は、どれも chart/n-on の #1f191b */
+const C=['#ccab1a','#00c8b7','#f78e51','#00bdf7','#f982a2','#79c365','#94a6ff','#d58de8'];
+const face=(el,i)=>{el.style.background=C[i]};
+const N=['開く','保存','再生','停止','変換','削除','複製','設定','検索'];
+const mark=(st,x,y,inv)=>{const m=document.createElement('div');m.className='mark'+(inv?' inv':'');m.style.left=x+'px';m.style.top=y+'px';st.appendChild(m);A(m,[{transform:'scale(.6)',opacity:1},{transform:'scale(1)',opacity:0}],{duration:192,easing:TSUME}).onfinish=()=>m.remove()};
+const buzz=n=>{try{navigator.vibrate&&navigator.vibrate(n)}catch(e){}};
+const rel=(st,e)=>{const r=st.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}};
+
+/* button 以外の要素も、Space / Enter で押せるようにする */
+const keyClick=el=>el.addEventListener('keydown',e=>{if(e.key!==' '&&e.key!=='Enter')return;e.preventDefault();if(!e.repeat)el.click()});
+
+/* ① 起動 */
+const cas=$('cas');let casT=[];
+function cascade(){casT.forEach(clearTimeout);casT=[];cas.innerHTML='';const w=cas.clientWidth,cols=4,g=10,s=Math.floor((w-g*(cols+1))/cols);cas.style.height=(s*3+g*4)+'px';
+const n=12,step=Math.min(T.stagger,(T.special-T.snap)/n);
+for(let i=0;i<n;i++){const r=Math.floor(i/cols),c=i%cols,ch=document.createElement('div');ch.className='chip';ch.style.setProperty('--s',s+'px');face(ch,i%8);ch.textContent=N[i%9];
+const x=g+c*(s+g),y=g+r*(s+g);ch.style.transition='none';ch.style.opacity=0;ch.style.transform=`translate(${x}px,${y+6}px) scale(.92)`;cas.appendChild(ch);
+casT.push(setTimeout(()=>{ch.style.transition=`transform ${T.snap}ms ${TSUME},opacity 96ms ${TSUME}`;ch.style.opacity=1;ch.style.transform=`translate(${x}px,${y}px)`},32+i*step))}}
+$('casBtn').onclick=cascade;
+
+/* ③ 入れ替え */
+const sw=$('sw');let cells=[],chips=[],S=0;const G=10;
+function layout(){const w=sw.clientWidth,cols=4;S=Math.floor((w-G*(cols+1))/cols);sw.style.height=(S*2+G*3)+'px';sw.innerHTML='';cells=[];picked=null;
+for(let i=0;i<8;i++){const x=G+(i%cols)*(S+G),y=G+Math.floor(i/cols)*(S+G),d=document.createElement('div');d.className='slot';d.style.cssText=`--s:${S}px;left:${x}px;top:${y}px`;sw.appendChild(d);cells.push({x,y,el:d,chip:null})}
+chips=[];for(let i=0;i<5;i++){const ch=document.createElement('div');ch.className='chip';ch.style.setProperty('--s',S+'px');face(ch,i);ch.textContent=N[i];ch.tabIndex=0;ch.setAttribute('role','button');ch.setAttribute('aria-label',N[i]+'。矢印キーで隣のマスと入れ替え');sw.appendChild(ch);chips.push(ch);place(ch,[0,1,2,4,6][i])}}
+function place(ch,ci){const c=cells[ci];c.chip=ch;ch._c=ci;ch.style.transform=`translate(${c.x}px,${c.y}px)`}
+let dr=null;
+sw.addEventListener('pointerdown',e=>{const ch=e.target.closest('.chip');if(!ch)return;sw.setPointerCapture(e.pointerId);const p=rel(sw,e),c=cells[ch._c];dr={ch,ox:p.x-c.x,oy:p.y-c.y,sx:p.x,sy:p.y,moved:false,hot:null}});
+sw.addEventListener('pointermove',e=>{if(!dr)return;const p=rel(sw,e);if(!dr.moved){if(Math.hypot(p.x-dr.sx,p.y-dr.sy)<6)return;dr.moved=true;pick(null);dr.ch.classList.add('drag')}const x=p.x-dr.ox,y=p.y-dr.oy;
+let best=null,bd=1e9;cells.forEach((c,i)=>{if(i===dr.ch._c)return;const d=Math.hypot(c.x-x,c.y-y);if(d<bd){bd=d;best=i}});
+const R=S+G;cells.forEach(c=>{c.el.classList.remove('hot');c.el.style.transform=''});chips.forEach(q=>{if(q!==dr.ch)place(q,q._c)});dr.hot=null;
+if(bd<R){const c=cells[best],dx=x-c.x,dy=y-c.y,l=Math.hypot(dx,dy)||1;dr.hot=best;c.el.classList.add('hot');const mv=`translate(${dx/l*4}px,${dy/l*4}px)`;c.el.style.transform=mv;if(c.chip)c.chip.style.transform=`translate(${c.x+dx/l*4}px,${c.y+dy/l*4}px)`}
+dr.ch.style.transform=`translate(${x}px,${y}px)`});
+// タップで選び、移動先のマスをタップして動かす（ドラッグの代替操作。WCAG 2.5.7）
+let picked=null;
+function pick(ch){if(picked)picked.removeAttribute('aria-pressed');picked=ch;if(ch)ch.setAttribute('aria-pressed','true')}
+function moveTo(ch,to){const t=cells[to],o=t.chip,from=ch._c;cells[from].chip=null;if(o)place(o,from);place(ch,to);setTimeout(()=>mark(sw,t.x+S/2,t.y+S/2),T.snap)}
+sw.addEventListener('click',e=>{const p=rel(sw,e),to=cells.findIndex(c=>p.x>=c.x&&p.x<=c.x+S&&p.y>=c.y&&p.y<=c.y+S);if(to<0||sw._dragged){sw._dragged=false;return}
+const ch=cells[to].chip;if(!picked){if(ch)pick(ch);return}if(ch!==picked)moveTo(picked,to);pick(null)});
+const end=()=>{if(!dr)return;const ch=dr.ch;sw._dragged=dr.moved;ch.classList.remove('drag');cells.forEach(c=>{c.el.classList.remove('hot');c.el.style.transform=''});
+if(dr.hot!=null){moveTo(ch,dr.hot)}else place(ch,ch._c);dr=null};
+sw.addEventListener('pointerup',end);sw.addEventListener('pointercancel',end);
+// キーボードでの代替操作（WCAG 2.5.7 / 2.1.1）: 矢印キーで隣のマスと入れ替える。元に戻せる操作なので、1回で確定する。
+sw.addEventListener('keydown',e=>{const ch=e.target.closest('.chip');if(!ch||dr)return;const mv={ArrowLeft:-1,ArrowRight:1,ArrowUp:-4,ArrowDown:4}[e.key];if(mv==null)return;e.preventDefault();
+const from=ch._c,to=from+mv;if(to<0||to>=cells.length||(Math.abs(mv)===1&&Math.floor(to/4)!==Math.floor(from/4)))return;
+pick(null);moveTo(ch,to)});
+
+/* ⑥ スライダー */
+const sl=$('sl'),slt=$('slt'),slh=$('slh'),slv=$('slv'),slm=$('slm');let val=5,sd=null;
+for(let i=0;i<=10;i++){const t=document.createElement('div');t.className='tick';t.style.left=i*10+'%';slt.appendChild(t)}
+const ticks=[...slt.querySelectorAll('.tick')];
+function drawS(shown){const v=shown??val;slh.style.left=v*10+'%';slv.textContent=val.toFixed(2);slh.setAttribute('aria-valuenow',val.toFixed(2));ticks.forEach((t,i)=>t.classList.toggle('on',!sl.classList.contains('fine')&&Math.abs(i-v)<.001))}
+drawS();
+sl.addEventListener('pointerdown',e=>{sl.setPointerCapture(e.pointerId);const p=rel(sl,e);sd={y0:p.y,fine:false,x0:p.x,v0:val,last:null}});
+sl.addEventListener('pointermove',e=>{if(!sd)return;const p=rel(sl,e),w=slt.clientWidth;if(!sd.moved){if(Math.hypot(p.x-sd.x0,p.y-sd.y0)<4)return;sd.moved=true}
+let fine=sd.fine;if(!fine){if(p.y<sd.y0)sd.y0=p.y;if(p.y-sd.y0>24){fine=true;sd.low=p.y}}else{if(p.y>sd.low)sd.low=p.y;if(sd.low-p.y>12){fine=false;sd.y0=p.y}}if(fine!==sd.fine){sd.fine=fine;sd.x0=p.x;sd.v0=val;sl.classList.toggle('fine',fine);slm.textContent=fine?'×0.01':'ふつう'}
+if(sd.fine){val=Math.min(10,Math.max(0,Math.round((sd.v0+(p.x-sd.x0)*.01)*100)/100));drawS();return}
+const raw=Math.min(10,Math.max(0,(p.x-24)/w*10)),t=Math.round(raw);
+if(Math.abs(raw-t)<.3){if(sd.last!==t){sd.last=t}val=t;drawS(t)}else{sd.last=null;val=Math.round(raw*100)/100;drawS(raw)}});
+const glide=()=>{slh.style.transition=`left ${T.snap}ms ${TSUME}`;drawS();setTimeout(()=>slh.style.transition='',T.snap+20)};
+const se=e=>{if(!sd)return;if(!sd.moved&&e.type==='pointerup')val=Math.min(10,Math.max(0,(rel(sl,e).x-24)/slt.clientWidth*10));if(!sd.fine)val=Math.round(val);sd=null;sl.classList.remove('fine');slm.textContent='ふつう';glide()};
+slh.addEventListener('keydown',e=>{const d={ArrowLeft:-1,ArrowDown:-1,ArrowRight:1,ArrowUp:1}[e.key];let v;if(d)v=e.shiftKey?val+d*.01:d>0?Math.floor(val+1e-9)+1:Math.ceil(val-1e-9)-1;else if(e.key==='Home')v=0;else if(e.key==='End')v=10;else return;e.preventDefault();val=Math.min(10,Math.max(0,Math.round(v*100)/100));glide()});
+sl.addEventListener('pointerup',se);sl.addEventListener('pointercancel',se);
+
+/* ⑤ ケーブル */
+const cb=$('cb'),cbs=$('cbs'),jo=$('jo'),ins=[$('ji'),$('ji2')];let cd=null,links=[];
+const ctr=j=>{const r=j.getBoundingClientRect(),s=cb.getBoundingClientRect();return{x:r.left-s.left+r.width/2,y:r.top-s.top+r.height/2}};
+function drawC(tx,ty){const o=ctr(jo);let h=links.map(j=>{const c=ctr(j);return`<line x1="${o.x}" y1="${o.y}" x2="${c.x}" y2="${c.y}" stroke="#6ff2cf" stroke-width="4" stroke-linecap="round"/>`}).join('');
+if(tx!=null)h+=`<line x1="${o.x}" y1="${o.y}" x2="${tx}" y2="${ty}" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><circle cx="${tx}" cy="${ty}" r="7" fill="currentColor"/>`;cbs.innerHTML=h}
+cb.addEventListener('pointerdown',e=>{if(!e.target.closest('#jo'))return;cb.setPointerCapture(e.pointerId);cd={hot:null}});
+cb.addEventListener('pointermove',e=>{if(!cd)return;const p=rel(cb,e);cd.hot=null;ins.forEach(j=>j.classList.remove('hot'));
+for(const j of ins){const c=ctr(j);if(Math.max(Math.abs(c.x-p.x),Math.abs(c.y-p.y))<28+24){cd.hot=j;j.classList.add('hot')}}drawC(p.x,p.y);cd.p=p});
+const ce=()=>{if(!cd)return;const h=cd.hot,p=cd.p;cd=null;ins.forEach(j=>j.classList.remove('hot'));
+if(h&&p){const c=ctr(h),o=ctr(jo);const t0=performance.now();const f=now=>{const k=RM?1:Math.min(1,(now-t0)/T.snap),e=bez(k);drawC(p.x+(c.x-p.x)*e,p.y+(c.y-p.y)*e);if(k<1)requestAnimationFrame(f);else{join(h)}};requestAnimationFrame(f)}else drawC()};
+cb.addEventListener('pointerup',ce);cb.addEventListener('pointercancel',ce);
+function join(j){const c=ctr(j);if(!links.includes(j))links.push(j);j.classList.add('on');j.setAttribute('aria-pressed','true');drawC();mark(cb,c.x,c.y)}
+ins.forEach(j=>{keyClick(j);j.addEventListener('click',()=>{if(cd)return;if(!links.includes(j)){join(j);return}links=links.filter(l=>l!==j);j.classList.remove('on');j.setAttribute('aria-pressed','false');drawC()})});
+// cubic-bezier(.16,1,.3,1) を数値計算で求める
+function bez(t){const x1=.16,y1=1,x2=.3,y2=1;let lo=0,hi=1,u=t;for(let i=0;i<20;i++){u=(lo+hi)/2;const x=3*(1-u)**2*u*x1+3*(1-u)*u**2*x2+u**3;if(x<t)lo=u;else hi=u}return 3*(1-u)**2*u*y1+3*(1-u)*u**2*y2+u**3}
+
+/* ⑧ 引きちぎる */
+const tr=$('tr'),trs=$('trs');let tc,td=null,torn=false,overT=null,shk=null;const LIM=236,REST=60;
+function mkTear(){if(tc)tc.remove();torn=false;tc=document.createElement('div');tc.className='chip';tc.style.setProperty('--s','64px');face(tc,6);tc.textContent='ツールA';tc._y=REST;tc._sx=0;tr.appendChild(tc);posT()}
+function posT(){const w=tr.clientWidth,x=w/2-32+tc._sx,over=tc._y+64>=LIM;tc.style.transform=`translate(${x}px,${tc._y}px)`;
+trs.innerHTML=torn?'':`<line x1="${w/2}" y1="30" x2="${x+32}" y2="${tc._y+4}" stroke="${over?'var(--danger)':'currentColor'}" stroke-width="${over?1.5:3}" stroke-linecap="round"/>`}
+tr.addEventListener('pointerdown',e=>{if(torn||!e.target.closest('.chip'))return;tr.setPointerCapture(e.pointerId);td={y0:rel(tr,e).y};tc.classList.add('drag')});
+tr.addEventListener('pointermove',e=>{if(!td)return;const d=Math.max(0,rel(tr,e).y-td.y0);tc._y=Math.min(REST+d*.4,LIM-64+10);const over=tc._y+64>=LIM;
+if(over&&!overT){overT=setTimeout(tear,192);let s=1;if(!RM)shk=setInterval(()=>{s=-s;tc._sx=2*s;posT()},48)}
+if(!over&&overT){clearTimeout(overT);overT=null;clearInterval(shk);tc._sx=0}posT()});
+function stopShake(){clearTimeout(overT);overT=null;clearInterval(shk);if(tc)tc._sx=0}
+function tear(){stopShake();torn=true;td=null;buzz([30,20,60]);const w=tr.clientWidth;mark(tr,w/2,40);trs.innerHTML='';tc.classList.remove('drag');tc.style.transition=`transform 192ms ${TSUME},opacity 192ms ${TSUME}`;tc.style.transform=`translate(${w/2-32}px,${tc._y+40}px) scale(.6)`;tc.style.opacity=0}
+const te=()=>{if(!td)return;stopShake();td=null;tc.classList.remove('drag');tc.style.transition=`transform 192ms ${TSUME}`;tc._y=REST;posT()};
+tr.addEventListener('pointerup',te);tr.addEventListener('pointercancel',te);
+$('trBtn').onclick=mkTear;
+
+/* ⑨ 安全カバー */
+const cvs=$('cvs'),cvc=$('cvc'),cvg=$('cvg'),cvl=$('cvl'),cvst=$('cvst');let st=0,idle;
+const setSt=n=>{st=n;cvs.classList.toggle('open',n>=1);cvs.classList.toggle('on',n>=2);cvg.classList.toggle('arm',n===2);cvst.textContent=['閉じています','開いています','実行できます'][n];cvc.setAttribute('aria-expanded',String(n>=1));cvl.setAttribute('aria-pressed',String(n>=2));if(n<1&&document.activeElement===cvl)cvc.focus();cvl.tabIndex=n>=1?0:-1;clearTimeout(idle);if(n>0)idle=setTimeout(()=>setSt(0),10000)};
+cvc.onclick=e=>{e.stopPropagation();if(st===0){setSt(1)}else setSt(0)};keyClick(cvc);keyClick(cvl);
+cvl.onclick=e=>{e.stopPropagation();if(st===1){setSt(2)}else if(st===2)setSt(1)};
+cvs.onclick=()=>{if(st===1)setSt(0)};
+const repel=el=>{A(el,[{transform:'none'},{transform:'translate(4px,-4px)',offset:.42}],{duration:192,easing:PUSH}).onfinish=()=>A(el,[{transform:'translate(4px,-4px)'},{transform:'none'}],{duration:192,easing:TSUME})};
+cvg.onclick=()=>{if(st!==2){repel(cvg);return}A(cvg,[{transform:'scale(.96)'},{transform:'none'}],{duration:T.press,easing:TSUME});cvg.textContent='完了';const r=cvg.getBoundingClientRect(),s=cvg.parentElement.getBoundingClientRect();mark(cvg.parentElement,r.left-s.left+r.width/2,r.top-s.top+r.height/2,true);setTimeout(()=>{cvg.textContent='実行';setSt(0)},1536)};
+
+/* ⑩ 長押し */
+const lk=$('lk'),lkr=$('lkr'),lp=$('lp');let t0=0,raf,p0=null,prog=0;
+const ring=v=>{prog=v;lkr.setAttribute('stroke-dasharray',`${v*100} 100`)};
+lk.addEventListener('pointerdown',e=>{lk.setPointerCapture(e.pointerId);t0=performance.now();p0={x:e.clientX,y:e.clientY};const step=()=>{const t=(performance.now()-t0)/T.hold;ring(Math.min(1,t));if(t>=1){brk();return}raf=requestAnimationFrame(step)};raf=requestAnimationFrame(step)});
+lk.addEventListener('pointermove',e=>{if(t0&&p0&&Math.hypot(e.clientX-p0.x,e.clientY-p0.y)>16)release(false)});
+function release(tapOK){cancelAnimationFrame(raf);const short=t0&&performance.now()-t0<300;t0=0;const from=prog,s=performance.now();const back=n=>{const k=Math.min(1,(n-s)/192);ring(from*(1-bez(k)));if(k<1)requestAnimationFrame(back)};requestAnimationFrame(back);if(short&&tapOK)repel(lk)}
+lk.addEventListener('pointerup',()=>{if(t0)release(true)});lk.addEventListener('pointercancel',()=>{if(t0)release(false)});
+function brk(){t0=0;ring(0);buzz([20,10,80]);const s=lp.getBoundingClientRect(),r=lk.getBoundingClientRect(),cx=r.left-s.left+r.width/2,cy=r.top-s.top+r.height/2;
+for(let i=0;i<8;i++){const d=document.createElement('div');d.className='shard';d.style.left=cx-6+'px';d.style.top=cy-6+'px';lp.appendChild(d);const a=i/8*6.283,v=70+(i%3)*25;A(d,[{transform:'none',opacity:1},{transform:`translate(${Math.cos(a)*v}px,${Math.sin(a)*v}px) rotate(45deg) scale(.4)`,opacity:0}],{duration:T.special,easing:TSUME}).onfinish=()=>d.remove()}
+mark(lp,cx,cy);lk.style.visibility='hidden';setTimeout(()=>{lk.style.visibility='';A(lk,[{transform:'scale(.92)',opacity:0},{transform:'none',opacity:1}],{duration:T.snap,easing:TSUME})},1536)}
+
+/* ⑪ タメとツメ */
+const tt=$('tt'),ttc=$('ttc');keyClick(tt);
+tt.onclick=()=>{const D=T.special,ta=D*.35;if(RM){A(ttc,[{opacity:1},{opacity:.4},{opacity:1}],{duration:D});return}ttc.animate([{transform:'none'},{transform:'scale(.85)'}],{duration:ta,easing:TSUME,fill:'forwards'}).onfinish=()=>{
+ttc.animate([{transform:'scale(.85)'},{transform:'none'}],{duration:D-ta,easing:TSUME,fill:'forwards'});
+const sq=document.createElement('div');sq.className='sq';ttc.appendChild(sq);sq.animate([{transform:'scale(.7) rotate(0)',opacity:1},{transform:'scale(1.3) rotate(45deg)',opacity:0}],{duration:D-ta,easing:TSUME}).onfinish=()=>sq.remove();
+for(let i=0;i<8;i++){const r=document.createElement('div');r.className='ray';ttc.appendChild(r);const a=i*45;r.animate([{transform:`rotate(${a}deg) translateY(50px)`,opacity:1},{transform:`rotate(${a}deg) translateY(96px)`,opacity:0}],{duration:D-ta,easing:TSUME}).onfinish=()=>r.remove()}}};
+
+
+/* ② 近づくとくぼむ */
+const hv=$('hv');let hchips=[];
+function mkHover(){hv.innerHTML='';hchips=[];const w=hv.clientWidth,n=4,s=64,g=(w-n*s)/(n+1);for(let i=0;i<n;i++){const ch=document.createElement('div');ch.className='chip';ch.style.setProperty('--s',s+'px');face(ch,i+1);ch.textContent=N[i+1];ch._x=g+i*(s+g);ch._y=38;ch.style.transition='none';hv.appendChild(ch);hchips.push(ch);hset(ch,0,false)}}
+/* くぼみの深さ p: 離れている 0 → 真上 1/2 → 押している 1。濃さと広がりが p に比例する（foundations.md の「くぼみ」） */
+function hset(ch,k,pr){const p=pr?1:k/2;ch.style.transform=`translate(${ch._x}px,${ch._y}px)`;ch.style.boxShadow=`inset 0 0 ${6*p}px color-mix(in srgb,var(--shade) ${p*100}%,transparent),0 0 6px var(--shade)`}
+let hp=null;
+hv.addEventListener('pointerdown',e=>{hv.setPointerCapture(e.pointerId);hp=rel(hv,e);hupd(true)});
+hv.addEventListener('pointermove',e=>{const mouse=e.pointerType==='mouse';if(!hp&&!mouse)return;hp=rel(hv,e);hupd(mouse&&e.buttons===1)});
+function hupd(down){for(const ch of hchips){const cx=ch._x+32,cy=ch._y+32,inside=Math.abs(hp.x-cx)<32&&Math.abs(hp.y-cy)<32;const d=Math.max(0,Math.hypot(hp.x-cx,hp.y-cy)-32);const k=inside?1:Math.max(0,1-d/48);ch.style.transition=down&&inside?`box-shadow ${T.press}ms ${TSUME}`:'none';hset(ch,k,down&&inside)}}
+const hend=()=>{hp=null;for(const ch of hchips){ch.style.transition=`box-shadow ${T.hover}ms ${TSUME}`;hset(ch,0,false)}};
+hv.addEventListener('pointerup',e=>e.pointerType==='mouse'?hupd(false):hend());hv.addEventListener('pointerleave',hend);hv.addEventListener('pointercancel',hend);
+
+/* ④ 合体と弾き */
+const fu=$('fu');let fa,fb,fc,fd=null,fused=false;
+function mkFuse(){fu.innerHTML='';fused=false;const w=fu.clientWidth,mk=(x,y,col,t)=>{const ch=document.createElement('div');ch.className='chip';ch.style.setProperty('--s','64px');ch.style.background=col;ch.textContent=t;ch._x=x;ch._y=y;ch._hx=x;ch._hy=y;fu.appendChild(ch);fpos(ch);return ch};
+fa=mk(20,68,C[3],'変換');fb=mk(w-90,20,C[5],'保存 ○');fc=mk(w-90,116,C[2],'再生 ×')}
+const fpos=(ch,dx=0,dy=0)=>ch.style.transform=`translate(${ch._x+dx}px,${ch._y+dy}px)`;
+fu.addEventListener('pointerdown',e=>{if(fused||e.target!==fa)return;fu.setPointerCapture(e.pointerId);const p=rel(fu,e);fd={ox:p.x-fa._x,oy:p.y-fa._y,near:null};fa.classList.add('drag')});
+fu.addEventListener('pointermove',e=>{if(!fd)return;const p=rel(fu,e);fa._x=p.x-fd.ox;fa._y=p.y-fd.oy;fpos(fa);fd.near=null;
+for(const t of [fb,fc]){const d=Math.hypot(t._x-fa._x,t._y-fa._y);if(d<64+24){fd.near=t;const ux=(fa._x-t._x)/(d||1),uy=(fa._y-t._y)/(d||1);fpos(t,ux*4,uy*4)}else fpos(t)}
+if(fd.near===fc)bounce()});
+function bounce(){const t=fc,d=Math.hypot(t._x-fa._x,t._y-fa._y)||1;const ux=(fa._x-t._x)/d,uy=(fa._y-t._y)/d;fd=null;fa.classList.remove('drag');fpos(fc);
+ // 斜めに押し返す
+ const tx=fa._x+ux*40-uy*24,ty=fa._y+uy*40+ux*24;fa.style.transition=`transform 192ms ${PUSH}`;fa._x=tx;fa._y=ty;fpos(fa);
+ setTimeout(()=>{fa.style.transition=`transform 192ms ${TSUME}`;fa._x=fa._hx;fa._y=fa._hy;fpos(fa)},192)}
+fu.addEventListener('pointerup',()=>{if(!fd)return;const near=fd.near;fd=null;fa.classList.remove('drag');
+if(near===fb)fuse();
+else{fa.style.transition=`transform 192ms ${TSUME}`;fa._x=fa._hx;fa._y=fa._hy;fpos(fa);fpos(fb);fpos(fc)}});
+function fuse(){fused=true;const D=T.special,ta=D*.35;const mx=(fa._x+fb._x)/2,my=(fa._y+fb._y)/2;
+ for(let i=0;i<8&&!RM;i++){const d=document.createElement('div');d.style.cssText='position:absolute;width:5px;height:5px;border-radius:50%;background:var(--ink);left:0;top:0';fu.appendChild(d);const a=(i%2?fa:fb),b=(i%2?fb:fa);d.animate([{transform:`translate(${a._x+30}px,${a._y+30}px)`},{transform:`translate(${b._x+30}px,${b._y+30}px)`}],{duration:ta,delay:i*20,easing:TSUME}).onfinish=()=>d.remove()}
+ setTimeout(()=>{for(const c of [fa,fb]){c.style.transition=`transform ${D-ta}ms ${TSUME}`;c._x=mx;c._y=my;fpos(c)}fb.style.opacity=0;fa.style.background='linear-gradient(135deg,'+C[3]+','+C[5]+')';fa.textContent='変換+保存';setTimeout(()=>{mark(fu,mx+32,my+32)},D-ta)},ta)}
+// ドラッグの代替操作: ボタンで相手のそばまで動かしてから、同じ動きを再生する
+function bringTo(t,done){if(fused||fd||fu._busy)return;fu._busy=true;fa.style.transition=`transform ${T.snap}ms ${TSUME}`;fa._x=t._x-80;fa._y=t._y;fpos(fa);const a=fa;setTimeout(()=>{fu._busy=false;if(a===fa&&!fd)done()},T.snap)}
+$('fuOk').onclick=()=>bringTo(fb,fuse);$('fuNg').onclick=()=>bringTo(fc,bounce);
+$('fuBtn').onclick=mkFuse;
+
+/* ⑦ 端のレール */
+const rl=$('rl'),rlr=$('rlr');let rc,rdrag=null,docked=0,rraf;
+function mkRail(){[...rl.querySelectorAll('.chip')].forEach(c=>c.remove());docked=0;rl._busy=rl._full=false;rlr.style.background='#0003';addRail()}
+function addRail(){rc=document.createElement('div');rc.className='chip';rc.style.setProperty('--s','56px');face(rc,(docked+4)%8);rc.textContent='チップ';rc._x=20;rc._y=90;rc.style.transition='none';rl.appendChild(rc);rpos()}
+const rpos=()=>rc.style.transform=`translate(${rc._x}px,${rc._y}px)`;
+rl.addEventListener('pointerdown',e=>{if(e.target!==rc||rl._busy||rl._full)return;cancelAnimationFrame(rraf);rl.setPointerCapture(e.pointerId);const p=rel(rl,e);rdrag={ox:p.x-rc._x,oy:p.y-rc._y,hist:[{x:p.x,y:p.y,t:performance.now()}]};rc.classList.add('drag')});
+rl.addEventListener('pointermove',e=>{if(!rdrag)return;const p=rel(rl,e);rc._x=p.x-rdrag.ox;rc._y=p.y-rdrag.oy;rpos();rdrag.hist.push({x:p.x,y:p.y,t:performance.now()});if(rdrag.hist.length>5)rdrag.hist.shift()});
+rl.addEventListener('pointerup',()=>{if(!rdrag)return;const h=rdrag.hist,a=h[0],b=h[h.length-1],dt=Math.max(16,b.t-a.t);let vx=(b.x-a.x)/dt*16,vy=(b.y-a.y)/dt*16;rdrag=null;rc.classList.remove('drag');
+const W=rl.clientWidth,H=rl.clientHeight,railX=W-16-56;
+const step=()=>{rc._x+=vx;rc._y+=vy;vx*=.92;vy*=.92;rc._y=Math.max(0,Math.min(H-56,rc._y));rc._x=Math.max(0,Math.min(railX,rc._x));rpos();
+ if(railX-rc._x<48){dock();return true}
+ if(Math.hypot(vx,vy)<.3){rpos();return true}if(!RM)rraf=requestAnimationFrame(step)};
+// 動きを減らす設定: 途中の移動を表示せず、止まる位置まで一度に進める
+if(RM){rc.style.transition='none';for(let i=0;i<400;i++)if(step())break}else rraf=requestAnimationFrame(step)});
+function dock(){const W=rl.clientWidth,H=rl.clientHeight,railX=W-16-56;cancelAnimationFrame(rraf);rl._busy=true;rlr.style.background='var(--dfg)';const ty=12+docked*62;rc.style.transition=`transform ${T.snap}ms ${TSUME}`;rc._x=railX;rc._y=Math.min(ty,H-56);rpos();docked++;const c=rc;setTimeout(()=>{mark(rl,railX+28,c._y+28);rlr.style.background='#0003';if(c!==rc)return;rl._busy=false;if(docked<3)addRail();else rl._full=true},T.snap)}
+$('rlGo').onclick=()=>{if(rdrag||rl._busy||rl._full)return;dock()};
+$('rlBtn').onclick=mkRail;
+
+cascade();layout();mkTear();drawC();mkHover();mkFuse();mkRail();
+/* ドラッグや長押しができない場合の代替操作（WCAG 2.5.7 / 2.1.1）。どれも1回押しただけでは確定しない。 */
+const holdKeys=new Set([' ','Enter']);
+function holdButton(el,onDone,onTap){let h0=0,hr;
+ const start=()=>{if(h0)return;h0=performance.now();const step=()=>{const k=Math.min(1,(performance.now()-h0)/T.hold);el.style.backgroundImage=`linear-gradient(90deg,var(--danger) ${k*100}%,transparent ${k*100}%)`;if(k>=1){stop(true);onDone();return}hr=requestAnimationFrame(step)};hr=requestAnimationFrame(step)};
+ const stop=done=>{if(!h0)return;const short=performance.now()-h0<300;h0=0;cancelAnimationFrame(hr);el.style.backgroundImage='';if(!done&&short&&onTap)onTap()};
+ el.addEventListener('pointerdown',e=>{el.setPointerCapture(e.pointerId);start()});el.addEventListener('pointerup',()=>stop(false));el.addEventListener('pointercancel',()=>stop(false));
+ el.addEventListener('keydown',e=>{if(!holdKeys.has(e.key))return;e.preventDefault();if(!e.repeat)start()});el.addEventListener('keyup',e=>{if(holdKeys.has(e.key))stop(false)});
+ el.addEventListener('click',e=>e.preventDefault())}
+holdButton($('trHold'),()=>{if(tc&&!torn){tc._y=LIM-64;posT();tear()}},()=>repel($('trHold')));
+// 封印: Space / Enter を押し続けると、指の長押しと同じ円が満ちる。
+lk.addEventListener('keydown',e=>{if(!holdKeys.has(e.key))return;e.preventDefault();if(e.repeat||t0)return;t0=performance.now();p0=null;const step=()=>{const t=(performance.now()-t0)/T.hold;ring(Math.min(1,t));if(t>=1){brk();return}raf=requestAnimationFrame(step)};raf=requestAnimationFrame(step)});
+lk.addEventListener('keyup',e=>{if(holdKeys.has(e.key)&&t0)release(true)});
+
+/* 「動きを減らす」の切り替え */
+const root=document.documentElement;
+function applyRM(){RM=rmPref==='on'||(rmPref==='auto'&&mq.matches);root.classList.toggle('rm',RM);root.classList.toggle('rm-off',rmPref==='off');document.querySelectorAll('[data-rm]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.rm===rmPref))}
+document.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{rmPref=b.dataset.rm;applyRM()});
+mq.addEventListener('change',applyRM);applyRM();
+
+/* ⑬ 結果の数字が決まる */
+{const b=$('nuB'),v=$('nuV'),END=12480,fmt=n=>n.toLocaleString('en-US');let rf;
+b.onclick=()=>{cancelAnimationFrame(rf);if(RM){v.textContent=fmt(END);v.animate([{opacity:0},{opacity:1}],{duration:96});return}
+const d=T.special,s0=performance.now();
+const step=n=>{const k=Math.min(1,(n-s0)/d);v.textContent=fmt(Math.round(END*bez(k)));if(k<1)rf=requestAnimationFrame(step);else A(v,[{transform:'translateY(2px)'},{transform:'translateY(0)'}],{duration:128,easing:TSUME})};rf=requestAnimationFrame(step)}}
+/* ⑭ 光の筋。形はすべて点の配列で表し、線にも粒にも同じ点を使う */
+{const cv=$('ltC'),IN=192,HOLD=384,OUT=768,ez=t=>1-(1-t)**4;let kind='f',rf;
+const seg=(a,b)=>{const n=Math.max(2,Math.round(Math.hypot(b[0]-a[0],b[1]-a[1])/5));return Array.from({length:n+1},(_,i)=>[a[0]+(b[0]-a[0])*i/n,a[1]+(b[1]-a[1])*i/n])};
+const shapes={f:(w,h)=>[1,.66,.44,.29,.19].map((k,i)=>{const x=w*.34,y=h*.86,R=x+w*.56*k,t=y-h*1.02*k,d=h*.3*k;return {p:[...seg([x-w*.62*k,t-d*.35],[R,t+d]),...seg([R,t+d],[R+w*.03*k,y+h*.08*k])],at:i*96,m:.55+.45*k}}),
+v:(w,h)=>[[.62,.02],[.645,.02],[.86,-.03],[.4,.04]].map(([x,t],i)=>({p:seg([w*(x+t),-8],[w*x,h*(i%2?.82:.96)]),at:i*96,m:1})),
+r:(w,h)=>[[.78,.46,.34],[.56,.66,.18],[.93,.24,.22]].map(([x,y,k],i)=>{const r=h*k,n=Math.round(r*6.283/5);return {p:Array.from({length:n+1},(_,j)=>[w*x+r*Math.cos(j/n*6.283),h*y+r*Math.sin(j/n*6.283)]),at:i*96,m:1,ring:1}})};
+const play=()=>{cancelAnimationFrame(rf);const w=cv.clientWidth,h=cv.clientHeight,q=Math.min(2,devicePixelRatio||1),g=cv.getContext('2d');cv.width=w*q;cv.height=h*q;if(RM)return;g.scale(q,q);g.lineCap=g.lineJoin='round';
+const L=shapes[kind](w,h).map(o=>({...o,q:o.p.map(([x,y])=>({x:x+Math.random()*2-1,y:y+Math.random()*2-1,a:Math.random()*6.283,s:2+Math.random()*9,r:.5+Math.random(),e:.35+Math.random()*.65}))}));
+const end=Math.max(...L.map(o=>o.at))+IN+HOLD+OUT,s0=performance.now();
+const ln=(o,n,lw,al)=>{g.lineWidth=lw*o.m;g.strokeStyle=`rgba(255,255,255,${al})`;g.beginPath();o.p.slice(0,n).forEach(p=>g.lineTo(...p));g.stroke()};
+const step=now=>{const t=now-s0;g.clearRect(0,0,w,h);if(t>end)return;
+for(const o of L){const a=t-o.at;if(a<0||a>IN+HOLD+OUT)continue;
+if(a<IN+HOLD){const u=Math.min(1,a/IN),n=o.ring?o.p.length:Math.max(2,Math.ceil(ez(u)*o.p.length)),k=a<IN?u:1-.35*(a-IN)/HOLD;for(const [lw,al] of [[14,.05],[8,.09],[4,.2]])ln(o,n,lw,al*k);ln(o,n,1.5,Math.min(1,u*1.5))}
+else{const u=(a-IN-HOLD)/OUT;for(const s of o.q){const v=1-u/s.e;if(v<=0)continue;const z=ez(u)*s.s;g.fillStyle=`rgba(255,255,255,${v**1.2})`;g.beginPath();g.arc(s.x+Math.cos(s.a)*z,s.y+Math.sin(s.a)*z+u*u*6,s.r*o.m,0,6.283);g.fill()}}}
+rf=requestAnimationFrame(step)};rf=requestAnimationFrame(step)};
+$('ltB').onclick=play;document.querySelectorAll('[data-lt]').forEach(b=>b.onclick=()=>{kind=b.dataset.lt;document.querySelectorAll('[data-lt]').forEach(x=>x.setAttribute('aria-pressed',x===b));play()})}
+/* ⑫ 基本の表示・非表示 */
+const tipB=$('tipB'),tip=$('tip');const tipOn=v=>tip.classList.toggle('on',v);
+tipB.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')tipOn(true)});tipB.addEventListener('pointerleave',()=>tipOn(false));
+tipB.addEventListener('focus',()=>tipOn(true));tipB.addEventListener('blur',()=>tipOn(false));
+tipB.addEventListener('click',()=>tipOn(!tip.classList.contains('on')));
+const mB=$('mB'),mn=$('mn');const menu=v=>{mn.classList.toggle('on',v);mB.setAttribute('aria-expanded',v);if(v)mn.querySelector('button').focus()};
+mB.onclick=()=>menu(!mn.classList.contains('on'));
+mn.addEventListener('keydown',e=>{const it=[...mn.querySelectorAll('button')],n=it.length,i=it.indexOf(document.activeElement);if(e.key==='Tab'){menu(false);return}const to={ArrowDown:(i+1)%n,ArrowUp:(i-1+n)%n,Home:0,End:n-1}[e.key];if(to==null)return;e.preventDefault();it[to].focus()});
+mn.addEventListener('click',e=>{if(e.target.closest('button')){menu(false);mB.focus()}});
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(mn.classList.contains('on')){menu(false);mB.focus()}tipOn(false)});
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('#mn,#mB'))menu(false);if(!e.target.closest('#tipB'))tipOn(false)});
+const dlg=$('dlg');let dT;
+$('dB').onclick=()=>{clearTimeout(dT);dlg.showModal();dlg.offsetWidth;dlg.classList.add('on')};
+const dClose=()=>{dlg.classList.remove('on');clearTimeout(dT);dT=setTimeout(()=>dlg.close(),T.hover)};
+$('dC').onclick=dClose;dlg.addEventListener('cancel',e=>{e.preventDefault();dClose()});
+const toasts=$('toasts');
+function toast(msg,act){const el=document.createElement('div');el.className='toast';el.innerHTML=`<span>${msg}</span>`;let left=3072+128*msg.length,t=0,s0=0;
+ const hide=()=>{clearTimeout(t);t=0;el.classList.remove('on');setTimeout(()=>el.remove(),T.hover)};
+ const add=(text,name)=>{const b=document.createElement('button');b.textContent=text;if(name)b.setAttribute('aria-label',name);b.onclick=hide;el.appendChild(b)};
+ if(act)add(act);add('×','閉じる');
+ const go=()=>{if(t||el.matches(':hover,:focus-within'))return;s0=performance.now();t=setTimeout(hide,left)},stop=()=>{if(!t)return;clearTimeout(t);t=0;left=Math.max(1536,left-(performance.now()-s0))};
+ for(const n of ['pointerenter','focusin'])el.addEventListener(n,stop);for(const n of ['pointerleave','focusout'])el.addEventListener(n,go);
+ toasts.appendChild(el);el.offsetWidth;el.classList.add('on');go()}
+$('toB').onclick=()=>toast('保存しました。');
+$('toA').onclick=()=>toast('3件を削除しました。','元に戻す');
+const acB=$('acB'),acP=$('acP');acB.onclick=()=>{const v=acB.getAttribute('aria-expanded')!=='true';acB.setAttribute('aria-expanded',v);acP.classList.toggle('on',v);acP.inert=!v};
+const ld=$('ld');let lT=[];
+function load(ms){lT.forEach(clearTimeout);ld.textContent='';
+ lT=[setTimeout(()=>{ld.innerHTML='<span class="spin" aria-hidden="true"></span><span>読み込んでいます…</span>'},512),
+     setTimeout(()=>{lT.forEach(clearTimeout);ld.textContent='読み込みました。'},ms)]}
+$('ldL').onclick=()=>load(1500);$('ldS').onclick=()=>load(300);
+let rw=innerWidth;addEventListener('resize',()=>{if(innerWidth===rw)return;rw=innerWidth;cascade();layout();mkTear();drawC();mkHover();mkFuse();mkRail()});
+}
+</script>
+</body>
+</html>

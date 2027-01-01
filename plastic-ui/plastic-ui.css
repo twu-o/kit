@@ -1,0 +1,1848 @@
+/* plastic-ui.css  白いプラスチック調の UI「Proto」。plastic-ui.js と必ず一緒に読み込む（見た目はこのファイル、動きは JS）。
+
+   ルール
+   - 操作する部分はすべてくぼみ（.dent）にする。平らな部分は操作できない
+   - 影は、面に均一に当たる光によるものだけ。どの方向にもずらさず、四隅を濃くしない
+   - 1 つの部品に付ける縁は 1 つだけ。線では囲まず、次のどれか 1 つで表す
+       くぼみ … 内側の淡い影（--rim）。色もアイコンもくぼみ全体に広げ、内側にもう 1 つ縁を作らない
+       くぼみの中で動くチップ … 周囲の淡い影（--lift）。くぼみとの隙間は 3px
+       手前に表示する面 … 周囲の広い影（--float）
+     区切りには余白を使う。文字だけでは区別しにくい部分にだけ、1px の線（--rule）を引く
+   - 深さの段階: 通常 → ホバー（半分くらい）→ 押下・オン。オンの間は、押下時の深さと差し色で表し、アイコンは塗りに変わる
+   - 背景色を付けるのは、画面の主要なボタン（.goal）、オンの部品、つまみまでの範囲、現在のページ（.tint）だけ。
+     削除ボタン（.deep）と失敗は --bad、成功は --good。色だけに頼らず、形の違うアイコンも付ける
+   - 1 つを選ぶ部品の選択中の項目と、つまみは、色のない白いチップ（.tile）
+   - 無効な部品はくぼみをなくして平らにし、常にオフの位置に置く。押すと理由を画面の下に表示する（UI.lock）
+
+   位置を表す数値（--i・--on・--p・--v など）は、部品ごとに JS が設定する。色・文字の濃さ・アイコンもその数値から決まる */
+
+/* ── 色と基本の値 ── */
+:root {
+  --face: #f9f7f9; /* 面 */
+  --well: #f0edf0; /* くぼみの底 */
+  --press: #e3dfe3; /* 押下中の底 */
+  --tile: #fff; /* 白いチップ */
+  --step: #e9e5e9; /* 操作できない部品の背景・区切り線 */
+  --ink: #383436; /* 文字 */
+  --print: #6a6264; /* 薄い文字 */
+  --on-chip: #242024; /* 色のチップの上の文字 */
+  --good: #5bb840; /* 成功。ここから下の 5 つは ../color/color.js の計算結果 */
+  --bad: #f86f3e; /* 失敗と、削除ボタン */
+  --on-state: #1d191d; /* 成功・失敗の色に重ねる文字とアイコン */
+  --link: #00775a; /* 文章の中のリンク */
+  --focus: #009975; /* 選択中の部品の輪郭 */
+  --code-1: #00775a; /* コードの語句。キーワード・文字列・数 */
+  --code-2: #3067ba;
+  --code-3: #a8457c;
+  --tiny: 12px; /* 補足の文字。スマホの幅では、すべて 16px（文字の最小）にする */
+  --small: 14px;
+  --mid: 15px;
+  --line: #8a8589; /* OS の設定でコントラストを上げたときの縁 */
+  --notch: rgb(var(--shade) / 0.34); /* 停止位置の点 */
+  --shade: 52 44 50; /* 影の色 */
+  --dark: 1; /* ダークモードでは影を濃くする（1〜2.4） */
+  --lift: 0 0 3px rgb(var(--shade) / calc(0.1 * var(--dark)));
+  --float:
+    0 0 2px rgb(var(--shade) / 0.2), 0 0 10px 3px rgb(var(--shade) / calc(0.07 * var(--dark))),
+    0 0 24px 10px rgb(var(--shade) / calc(0.045 * var(--dark)));
+  --rule: rgb(var(--shade) / calc(0.1 * var(--dark)));
+
+  --one: #49e0b2; /* 色のチップ（基本の 1 色） */
+  --gray: #5b575c;
+  --on-gray: #fff;
+  --chip: var(--one); /* .one・.gray が付いていない範囲では、部品ごとに変えられる */
+
+  /* 磁石のような動き: 最初は重く、近いほど速く、行き先に着いたら跳ね返らずに止まる。JS の near() と同じ曲線 */
+  --magnet: linear(
+    0,
+    0.003,
+    0.013,
+    0.031,
+    0.059,
+    0.096,
+    0.142,
+    0.199,
+    0.264,
+    0.339,
+    0.423,
+    0.514,
+    0.612,
+    0.715,
+    0.819,
+    0.92,
+    1
+  );
+  --away: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 12 12" fill="none" stroke="black" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l6-6M4.5 3H9v4.5"/></svg>');
+  --push: cubic-bezier(0.1, 0.5, 0.5, 1); /* 押すとき */
+  --seat: cubic-bezier(0.2, 0.4, 0.2, 1); /* 戻るとき */
+}
+
+/* ダークモード。色の変数自体を 256ms で変えるので、部品ごとの変化がずれない */
+@media (max-width: 511px) {
+  :root {
+    --tiny: 16px;
+    --small: 16px;
+    --mid: 16px;
+  }
+}
+:root.dim {
+  --face: #393c43;
+  --well: #32353b;
+  --press: #292b30;
+  --tile: #555962;
+  --step: #2b2e33;
+  --ink: #eceaec;
+  --print: #bdb9bc;
+  --line: #8b8d94;
+  --on-state: #181b1f;
+  --link: #49e0b2;
+  --focus: #49e0b2;
+  --code-1: #49e0b2;
+  --code-2: #9ec5ff;
+  --code-3: #ffa0d0;
+  --notch: rgb(255 255 255 / 0.3);
+  --shade: 0 0 0;
+  --dark: 2.4;
+  --rule: rgb(255 255 255 / 0.1); /* ダークモードでは、影の色の線は見えない */
+  --gray: #d6d2d6;
+  --on-gray: #242024;
+  color-scheme: dark;
+}
+@property --face {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #888;
+}
+@property --well {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #888;
+}
+@property --press {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #888;
+}
+@property --tile {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #888;
+}
+@property --step {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #888;
+}
+@property --ink {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #888;
+}
+@property --print {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #888;
+}
+@property --shade {
+  syntax: "<number>+";
+  inherits: true;
+  initial-value: 52 44 50;
+}
+@property --dark {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 1;
+}
+:root {
+  transition:
+    --face 256ms,
+    --well 256ms,
+    --press 256ms,
+    --tile 256ms,
+    --step 256ms,
+    --ink 256ms,
+    --print 256ms,
+    --shade 256ms,
+    --dark 256ms;
+}
+/* 明暗や配色を切り替えている間だけ JS が付ける */
+.turning *,
+.turning ::before,
+.turning ::after {
+  transition: none !important;
+}
+/* 前と後の表示を重ねて切り替える間は、色の変数もすぐに変える */
+.snap {
+  transition: none !important;
+}
+.snap::view-transition-group(root),
+.snap::view-transition-old(root),
+.snap::view-transition-new(root) {
+  animation-duration: 256ms;
+  animation-timing-function: linear;
+}
+.toning *,
+.toning ::before,
+.toning ::after {
+  transition:
+    background-color 192ms,
+    color 192ms !important;
+}
+
+/* 3 種類の配色。ページ全体にも、部品 1 つだけにも付けられる
+   .one = 1 色（基本） / .gray = グレー / 指定なし = 部品ごとの --chip の色 */
+.one,
+.one * {
+  --chip: var(--one) !important;
+}
+.gray,
+.gray * {
+  --chip: var(--gray) !important;
+  --on-chip: var(--on-gray) !important;
+  --focus: var(--gray) !important;
+}
+/* カラーサンプルなど、内容としての色は配色を切り替えても変えない。色は --own で指定する */
+.own,
+.own * {
+  --chip: var(--own) !important;
+  --on-chip: #242024 !important;
+}
+
+/* ── 面とくぼみ ── */
+/* サイズの計算方法を、読み込む側のページに影響されないようにそろえる */
+:where(.board, .float, .dent, .key, .sw, .hold, .orb, .counter, .dots),
+:where(.dent, .sw, .ck, .hold, .orb, .counter, .dots) :where(*),
+:where(.dent, .dent *, .sw *, .ck *)::before,
+:where(.dent, .dent *, .sw *, .ck *)::after {
+  box-sizing: border-box;
+}
+.board {
+  position: relative;
+  border-radius: 16px;
+  color: var(--ink);
+  background: var(--face);
+  box-shadow: var(--float);
+}
+/* 文字の間隔と折り返し。日本語と英数字の間には空白を入れず、表示するときに少し空ける。行の先頭に「、。」を置かない */
+:where(.board, .float) {
+  text-autospace: normal;
+  line-break: strict;
+  user-select: none; /* 文字を選択できるのは、文章と入力欄だけ */
+  -webkit-user-select: none;
+}
+:where(.prose, .prose *, pre, code, input, textarea, [contenteditable]) {
+  user-select: text;
+  -webkit-user-select: text;
+}
+:where(.board, .float) ::selection {
+  background: color-mix(in srgb, var(--chip) 32%, transparent);
+}
+/* スクロールバーは、スクロール中だけ細く表示する（.rolling は JS が付ける） */
+:where(:root, .board, .board *, .float, .float *) {
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
+}
+.rolling {
+  scrollbar-color: var(--print) transparent;
+}
+/* 長い文章。両端揃えにし、段落の間を空ける。強調する文字は、色を増やさずに濃くする */
+.prose {
+  color: var(--print);
+  line-height: 1.8;
+  text-align: justify;
+}
+.prose :where(p, ul, ol, pre) {
+  margin: 0 0 16px;
+}
+/* 文節で折り返すと、両端揃えのときに文字の間が空きすぎる */
+.prose :where(p, li) {
+  word-break: normal;
+  text-wrap: auto;
+}
+.prose > :last-child {
+  margin-bottom: 0;
+}
+.prose :where(h1, h2, h3, h4, h5) {
+  color: var(--ink);
+}
+/* 日付と時刻は、途中で折り返さない */
+.prose time {
+  white-space: nowrap;
+}
+.prose strong {
+  color: var(--ink);
+  font-weight: 700;
+}
+.prose a {
+  color: var(--link);
+  text-underline-offset: 0.2em;
+}
+/* 外部サイトへのリンク */
+.prose a[target="_blank"]::after {
+  content: "";
+  display: inline-block;
+  width: 0.7em;
+  height: 0.7em;
+  margin-left: 0.2em;
+  background: currentColor;
+  -webkit-mask: var(--away) center / contain no-repeat;
+  mask: var(--away) center / contain no-repeat;
+}
+/* 内容の上に浮く、小さい面（ツールバーの土台・引き出し・ツールチップ） */
+.float {
+  color: var(--ink);
+  background: var(--face);
+  box-shadow: var(--float);
+}
+
+/* くぼみ: 縁が最も暗く、中央へなめらかに消える影。線は引かない。
+   大きくぼかすと四隅が濃くなるので、ぼかしは小さくし、幅の違う影を 4 枚重ねる */
+.dent {
+  --k: 0.8; /* 影の広がり。深いほど大きい */
+  --a: calc(0.044 * var(--dark)); /* 影の濃さ */
+  --rim:
+    inset 0 0 calc(var(--k) * 1px) calc(var(--k) * 1px) rgb(var(--shade) / var(--a)),
+    inset 0 0 calc(var(--k) * 1px) calc(var(--k) * 2px) rgb(var(--shade) / calc(var(--a) * 0.35)),
+    inset 0 0 calc(var(--k) * 2px) calc(var(--k) * 3px) rgb(var(--shade) / calc(var(--a) * 0.45)),
+    inset 0 0 calc(var(--k) * 5px) calc(var(--k) * 7px) rgb(var(--shade) / calc(var(--a) * 0.45));
+  position: relative;
+  isolation: isolate;
+  border: 0;
+  border-radius: var(--r, 12px);
+  color: var(--ink);
+  background: var(--well);
+  box-shadow: var(--rim);
+  transition:
+    box-shadow 192ms var(--seat),
+    background-color 192ms var(--seat),
+    color 128ms;
+}
+/* オンの間は、押下時と同じ深さ。底の色は、中のチップの色 */
+.key[aria-pressed="true"]:not(.quiet),
+input:checked + .dent {
+  --k: 1.3;
+  --a: calc(0.08 * var(--dark));
+}
+/* 押すと底が下がる。くぼみの大きさは変えず、影と中の文字だけを変化させる */
+.dent.key:active,
+.dent.down {
+  --k: 1.3;
+  --a: calc(0.08 * var(--dark));
+  background-color: var(--press);
+  transition-duration: 96ms;
+  transition-timing-function: var(--push);
+}
+.dent.key > :is(.lb, svg) {
+  transition: scale 192ms var(--seat);
+}
+.dent.key:active > :is(.lb, svg),
+.dent.down > :is(.lb, svg) {
+  scale: 0.95;
+  transition: scale 96ms var(--push);
+}
+
+/* 色のチップ。くぼみの底全体を覆う。隙間も縁取りもなく、見える縁はくぼみの影だけ */
+.dent.key::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  opacity: 0;
+  background: var(--chip);
+  box-shadow: inherit;
+  transition:
+    opacity 128ms,
+    scale 192ms var(--seat),
+    filter 192ms;
+}
+.dent.key:active::before,
+.dent.down::before {
+  filter: brightness(0.94);
+  transition-duration: 96ms;
+}
+.dent.goal {
+  color: var(--on-chip);
+}
+.dent.goal::before {
+  opacity: 1;
+}
+
+/* 白いチップ */
+.tile,
+.dent.quiet::before {
+  background: var(--tile);
+  box-shadow: var(--lift);
+}
+.dent.quiet::before {
+  inset: 3px;
+  border-radius: calc(var(--r, 12px) - 3px);
+}
+
+/* 削除ボタン: 主要なボタンと同じ構造で、チップを失敗の色にする */
+.dent.deep {
+  --chip: var(--bad) !important;
+  --on-chip: var(--on-state) !important;
+  color: var(--on-chip);
+}
+.dent.deep::before {
+  opacity: 1;
+}
+/* 無効: くぼみをなくして平らにする。影を消し、文字も薄くする。位置は変えない。
+   押したときに理由を表示できるように、disabled ではなく aria-disabled="true" を付ける（UI.lock） */
+.dent.dent:is(:disabled, [aria-disabled="true"]),
+input:is(:disabled, [aria-disabled="true"]) + .dent.dent,
+.dent.dent.flat {
+  background: none;
+  color: color-mix(in srgb, var(--print) 62%, transparent);
+  cursor: not-allowed;
+  box-shadow: inset 0 0 0 1px var(--step);
+  transition-duration: 192ms;
+}
+.dent:is(:disabled, [aria-disabled="true"], .flat).dent::before,
+input:is(:disabled, [aria-disabled="true"]) + .dent.dent::before {
+  opacity: 0 !important;
+}
+.dent.key:is(:disabled, [aria-disabled="true"]) > * {
+  scale: none;
+}
+.dent:focus-visible,
+input:focus-visible + .dent {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+}
+
+/* 変化する数字: 等幅の数字のフォントで表示する。桁数が変わる部分は .n3 などで幅を確保し、右揃えにする */
+.n {
+  font-family: "M PLUS 1p", Roboto, "Helvetica Neue", "Zen Kaku Gothic New", sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+.n3 {
+  display: inline-block;
+  min-width: 3ch;
+  text-align: right;
+}
+
+/* 画面には表示しないが、スクリーンリーダーとキーボードでは使える */
+.vh {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* ── ボタン（.key）── 決定ボタンは両端が半円（.pill）、アイコンは四角（.sq）か丸（.round） */
+.key {
+  display: inline-grid;
+  place-items: center;
+  min-height: 48px;
+  padding: 0 24px;
+  font: inherit;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+}
+.pill {
+  --r: 24px;
+}
+.sq {
+  flex: none;
+  width: 48px;
+  padding: 0;
+}
+.round {
+  --r: 50%;
+  flex: none;
+  width: 48px;
+  padding: 0;
+}
+.round.dent::before {
+  border-radius: 50%;
+}
+.key[href] {
+  color: inherit;
+  text-decoration: none;
+}
+.key svg,
+.it svg {
+  display: block;
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+/* 個別にオンにできるボタン（aria-pressed）。チップが底から現れる（--p: 0〜1） */
+.key[aria-pressed] {
+  color: color-mix(in srgb, var(--ink) calc(var(--p, 0) * 100%), var(--print));
+}
+.key[aria-pressed]:not(.quiet) {
+  color: color-mix(in srgb, var(--on-chip) calc(var(--p, 0) * 100%), var(--print));
+}
+.dent.key[aria-pressed]::before {
+  opacity: min(1, var(--p, 0) * 1.6);
+  scale: calc(0.78 + 0.22 * var(--p, 0));
+  transition: filter 192ms;
+}
+
+/* オンのときだけ、線のアイコンが塗りのアイコンに変わる。.solid は、閉じた形のアイコンに付ける。
+   中の線は、塗った上でも見えるように、チップの色で描く（class="cut"） */
+.solid {
+  --full: var(--p, 0);
+}
+.it .solid {
+  --full: var(--near, 0);
+}
+.key svg.solid,
+.it svg.solid {
+  fill: color-mix(in srgb, currentColor calc(var(--full) * 100%), transparent);
+}
+.solid .cut {
+  fill: none;
+  stroke: color-mix(in srgb, var(--under, var(--chip)) calc(var(--full) * 100%), currentColor);
+}
+:is(.groove:not(.tint), .quiet) > * {
+  --under: var(--tile);
+}
+
+/* 完了・失敗の表示: チップが成功か失敗の色になり、チェックか × を表示する（--d: 0〜1） */
+.dent.key.marked::before {
+  background: color-mix(in srgb, var(--state) calc(var(--d, 0) * 100%), var(--chip));
+}
+.dent.key.marked:not(.goal, .deep, [aria-pressed])::before {
+  opacity: min(1, var(--d, 0) * 1.6);
+  scale: calc(0.78 + 0.22 * var(--d, 0));
+  background: var(--state);
+  transition: none;
+}
+.key > .ok {
+  --q: max(0, (var(--d, 0) - 0.3) / 0.7);
+  position: absolute;
+  inset: 0;
+  width: 26px;
+  height: 26px;
+  margin: auto;
+  stroke-width: 3;
+  stroke-dasharray: 1;
+  stroke-dashoffset: calc(1 - var(--q));
+  opacity: min(1, var(--q) * 5);
+  color: var(--on-state);
+  pointer-events: none;
+}
+.key.marked > :not(.ok, .over) {
+  opacity: calc(1 - var(--d, 0) * 3);
+}
+/* 進捗: 色が左から広がる（--g: 0〜1） */
+.dent.goal.busy {
+  color: var(--ink);
+  pointer-events: none;
+}
+.dent.goal.busy::before,
+.key > .over {
+  clip-path: inset(0 calc(100% - var(--g, 0) * 100%) 0 0);
+}
+.key > .over {
+  position: absolute;
+  inset: 0;
+  display: none;
+  place-items: center;
+  color: var(--on-chip);
+}
+.key.busy > .over {
+  display: grid;
+}
+
+/* アイコンだけの設定（テーマ・音）。アイコンが --t（0〜1）に合わせて形を変える */
+.ico {
+  flex: none;
+  cursor: pointer;
+}
+.ico svg {
+  overflow: visible;
+}
+.ico .core {
+  fill: currentColor;
+  stroke: none;
+  transform-origin: 12px 12px;
+  scale: calc(0.58 + 0.5 * var(--t, 0));
+}
+.ico .cut {
+  fill: #000;
+  stroke: none;
+  transform: translate(calc(18px - 13.5px * var(--t, 0)), calc(-12px + 8px * var(--t, 0)));
+}
+.ico .rays {
+  transform-origin: 12px 12px;
+  opacity: calc(1 - 1.6 * var(--t, 0));
+  scale: calc(1 - 0.4 * var(--t, 0));
+  rotate: calc(45deg * var(--t, 0));
+}
+/* オンの間だけ塗る。「動き」のアイコンは、止めると中に一時停止の 2 本線を表示する */
+.ico :is(.body, .walk) {
+  fill: color-mix(in srgb, currentColor calc(var(--t, 0) * 100%), transparent);
+}
+/* × が消えてから、音の波を表示する。オフにするときは逆の順 */
+.ico .wave {
+  --q: max(0, (var(--t, 0) - 0.4) / 0.6);
+  stroke-dasharray: 1;
+  stroke-dashoffset: calc(1 - var(--q));
+  opacity: min(1, var(--q) * 5);
+}
+.ico .mute {
+  opacity: calc(1 - var(--t, 0) * 2.5);
+}
+
+/* ── みぞ（.groove）── 1 つだけ選ぶ。複数の項目が 1 本のくぼみの中に並び、1 枚のチップが移動する
+   横が基本。.vt は縦、.list は文字が並ぶ縦の一覧（指でドラッグするとページがスクロールするように、押す操作だけにする）
+   文字の濃さは、チップとの近さ（--near: 0〜1）だけで決まる */
+.groove {
+  display: flex;
+  touch-action: pan-y;
+}
+.groove.vt {
+  flex-direction: column;
+  touch-action: pan-x;
+}
+.groove.list {
+  flex-direction: column;
+  touch-action: auto;
+}
+.groove > .slug {
+  position: absolute;
+  z-index: 0;
+  left: 0;
+  top: 0;
+  border-radius: calc(var(--r, 12px) - 3px);
+  pointer-events: none;
+  will-change: transform;
+}
+.groove > :not(.slug) {
+  flex: 1 1 0;
+  min-width: 0;
+}
+.groove:is(.vt, .list) > :not(.slug) {
+  flex: none;
+}
+.it {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-content: center;
+  place-items: center;
+  width: 100%;
+  min-height: 48px;
+  padding: 0 4px;
+  border: 0;
+  border-radius: calc(var(--r, 12px) - 3px);
+  background: none;
+  color: color-mix(in srgb, var(--ink) calc(var(--near, 0) * 100%), var(--print));
+  font: inherit;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.tint > .slug,
+.tint > .lens {
+  background: var(--chip);
+  box-shadow: var(--lift);
+}
+.tint .it {
+  color: color-mix(in srgb, var(--on-chip) calc(var(--near, 0) * 100%), var(--print));
+}
+.it svg,
+.it > span {
+  transition: scale 128ms var(--seat);
+}
+.it:active svg,
+.it:active > span {
+  scale: 0.94;
+}
+.it:focus-visible,
+input:focus-visible + .it {
+  outline: 2px solid var(--focus);
+  outline-offset: -1px;
+}
+/* 一覧の行: アイコン・名前・補足 */
+.list .it {
+  grid-template-columns: 24px 1fr auto;
+  place-content: normal;
+  align-items: center;
+  justify-items: start;
+  gap: 12px;
+  padding: 0 16px;
+}
+.list .it > svg {
+  stroke-width: 3;
+  opacity: var(--near, 0);
+}
+.list small {
+  font-size: var(--small);
+  font-weight: 500;
+}
+/* 選択した項目が広がるナビゲーション（.spread）。名前は、現在の項目だけに表示する */
+.spread > .it:not(.on) {
+  flex: 0 0 auto;
+  width: 58px;
+}
+.spread > .it {
+  grid-auto-flow: column;
+  gap: 8px;
+}
+.spread > .it > span {
+  display: none;
+}
+.spread > .it.on > span {
+  display: block;
+  opacity: calc(var(--near, 0) * 4 - 3);
+}
+
+/* ── スイッチ ── 四角いチップが横に移動する。O は右へ行くほど細くなり、端で I になる（--on: 0〜1） */
+.sw {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  font-weight: 700;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: pan-y;
+}
+.chan {
+  display: block;
+  flex: none;
+  width: 80px;
+  height: 44px;
+}
+.chan i {
+  position: absolute;
+  left: 3px;
+  top: 3px;
+  width: 38px;
+  height: 38px;
+  border-radius: 9px;
+  transform: translateX(calc(var(--on, 0) * 36px));
+}
+.chan i::before,
+.chan i::after {
+  content: "";
+  position: absolute;
+  transition: opacity 192ms;
+}
+.chan i::before {
+  inset: 0;
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--chip) calc(var(--on, 0) * 100%), var(--tile));
+  box-shadow: var(--lift);
+}
+.chan i::after {
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  width: calc(16px - 12px * var(--on, 0));
+  height: calc(16px + 2px * var(--on, 0));
+  border: 2.5px solid color-mix(in srgb, var(--on-chip) calc(var(--on, 0) * 100%), var(--print));
+  border-radius: calc(8px - 6px * var(--on, 0));
+}
+input:is(:disabled, [aria-disabled="true"]) + .chan i::before {
+  opacity: 0;
+}
+input:is(:disabled, [aria-disabled="true"]) + .chan i::after {
+  opacity: 0.3;
+}
+
+/* ── チェックボックス ── チェックは、チップの動きに合わせて描く（--p: 0〜1） */
+.ck {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.ck .key {
+  color: var(--on-chip);
+}
+.ck .key::before,
+.ck .key:active::before {
+  opacity: min(1, var(--p, 0) * 1.6);
+  scale: calc(0.78 + 0.22 * var(--p, 0));
+  transition: filter 192ms;
+}
+.ck svg {
+  stroke-width: 3;
+  stroke-dasharray: 1;
+  stroke-dashoffset: calc(1 - var(--p, 0));
+  opacity: min(1, var(--p, 0) * 3);
+}
+.ck input:is(:disabled, [aria-disabled="true"]) + .key svg {
+  opacity: 0;
+}
+
+/* ── スライダー ── つまみまでの長さが現在の値（--v: 0〜1）。.mag を付けると 25 % ごとに吸い付く。
+   横に、現在の値の入力欄が付く（JS が .level で包む） */
+.level {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: center;
+}
+.level > .field {
+  display: flex;
+  align-items: center;
+  width: calc(var(--w, 3ch) + 36px);
+  color: var(--print);
+  font-size: var(--mid);
+}
+.level > .field.measured {
+  width: calc(var(--w, 3ch) + 52px);
+}
+.level > .field input {
+  flex: 1;
+  min-width: 0;
+  padding: 0 4px 0 0;
+  text-align: right;
+}
+.level > .field span {
+  padding-right: 14px;
+}
+.level > .field span:empty {
+  padding-right: 12px;
+}
+.fader {
+  --r: 14px;
+  display: block;
+  height: 56px;
+  padding: 0 4px;
+  touch-action: pan-y;
+}
+.fader::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 3px auto 3px 3px;
+  width: calc(42px + (100% - 48px) * var(--v, 0.5));
+  border-radius: 11px;
+  background: var(--chip);
+  box-shadow: var(--lift);
+  transition: opacity 192ms;
+}
+.fader::after {
+  content: "";
+  position: absolute;
+  left: calc(22px + (100% - 48px) * var(--v, 0.5));
+  top: 18px;
+  width: 4px;
+  height: 20px;
+  border-radius: 1px;
+  background: var(--on-chip);
+  pointer-events: none;
+  transition: background-color 192ms;
+}
+.fader.flat::after {
+  background: var(--step);
+}
+.fader:has(:focus-visible) {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+}
+.fader input {
+  appearance: none;
+  -webkit-appearance: none;
+  display: block;
+  width: 100%;
+  height: 56px;
+  margin: 0;
+  background: none;
+  outline: 0;
+  cursor: pointer;
+  touch-action: pan-y;
+}
+.fader.flat {
+  cursor: not-allowed;
+}
+.fader.flat input {
+  pointer-events: none;
+}
+.fader input::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 40px;
+  height: 52px;
+  border: 0;
+  background: none;
+}
+.fader input::-moz-range-thumb {
+  width: 40px;
+  height: 52px;
+  border: 0;
+  background: none;
+}
+.fader.mag:not(.flat) {
+  --dot: var(--notch) 0 2px, transparent 2.6px;
+  background-image:
+    radial-gradient(circle at calc(24px + (100% - 48px) * 0.25) 50%, var(--dot)),
+    radial-gradient(circle at calc(24px + (100% - 48px) * 0.5) 50%, var(--dot)),
+    radial-gradient(circle at calc(24px + (100% - 48px) * 0.75) 50%, var(--dot)),
+    radial-gradient(circle at calc(100% - 24px) 50%, var(--dot));
+}
+/* 縦のスライダー。.half は中央に目印を付ける（0 を中心に増減する値に使う） */
+.vfader {
+  --r: 14px;
+  flex: none;
+  width: 48px;
+  height: 200px;
+  touch-action: none;
+  cursor: pointer;
+}
+.vfader > i {
+  position: absolute;
+  left: 3px;
+  right: 3px;
+  bottom: 3px;
+  height: calc(38px + (100% - 44px) * var(--v, 0.5));
+  border-radius: calc(var(--r) - 3px);
+  background: var(--chip);
+}
+.vfader > i::after {
+  content: "";
+  position: absolute;
+  left: calc(50% - 10px);
+  top: 17px;
+  width: 20px;
+  height: 4px;
+  border-radius: 1px;
+  background: var(--on-chip);
+}
+.vfader.half {
+  background: linear-gradient(var(--notch), var(--notch)) 50% 50% / 10px 2px no-repeat var(--well);
+}
+
+/* ── 入力欄 ── 枠線は引かない。入力中は底が下がる */
+.field {
+  display: block;
+  cursor: text;
+}
+.field:focus-within {
+  --k: 1.3;
+  --a: calc(0.08 * var(--dark));
+  background-color: var(--press);
+}
+.field input {
+  display: block;
+  width: 100%;
+  height: 48px;
+  padding: 0 16px;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  outline: 0;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  caret-color: var(--focus);
+}
+
+/* プレースホルダー。薄くしても、地とのコントラスト比は 4.5 以上にする */
+.field :is(input, textarea)::placeholder {
+  color: var(--print);
+  font-weight: 500;
+  opacity: 1;
+}
+
+/* ── 増減 ── 数字は平らな面に表示する。操作できるのは左右のくぼみだけ */
+.counter {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.num {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 2.4em;
+  font-size: 27px;
+  font-weight: 900;
+  line-height: 1.3;
+}
+.num:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+.num .n {
+  display: block;
+  width: 1ch;
+  height: 1.3em;
+  overflow: hidden;
+  font-weight: 800;
+  -webkit-mask: linear-gradient(transparent, #000 22%, #000 78%, transparent);
+  mask: linear-gradient(transparent, #000 22%, #000 78%, transparent);
+}
+.num .n > span {
+  display: block;
+  will-change: transform;
+}
+.num i {
+  display: block;
+  height: 1.3em;
+  font-style: normal;
+}
+
+/* ── 進捗 ── 操作できないので平らにし、色も付けない */
+.dots {
+  display: grid;
+  grid-template-columns: repeat(20, minmax(0, 1fr));
+  gap: 3px;
+  height: 12px;
+}
+.dots i {
+  border-radius: 2px;
+  background: var(--step);
+  transition: background-color 192ms;
+}
+.dots i.f {
+  background: var(--print);
+}
+
+/* ── 横スクロール（.rail）── 項目がみぞの中を流れる。チップは中央に 1 枚だけで、動かない */
+.rail {
+  --w: 96px; /* 1 項目の幅 */
+  height: 52px;
+  overflow: hidden;
+  touch-action: pan-y;
+  cursor: grab;
+}
+.rail > .lens {
+  position: absolute;
+  left: calc(50% - var(--lens, var(--w)) / 2);
+  top: 3px;
+  bottom: 3px;
+  width: var(--lens, var(--w));
+  border-radius: calc(var(--r, 12px) - 3px);
+}
+.rail > .strip {
+  --ends: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+  position: absolute;
+  inset: 0;
+  -webkit-mask: var(--ends);
+  mask: var(--ends);
+}
+.rail .it {
+  position: absolute;
+  left: calc(50% - var(--w) / 2);
+  top: 0;
+  bottom: 0;
+  width: var(--w);
+  cursor: inherit;
+  will-change: transform;
+}
+
+/* ── 回転式の数字（.roll）── 1 本の広いくぼみの中を数字が流れ、白いチップの位置にある数字が現在の値 */
+.roll {
+  --h: 72px; /* 1 段の高さ */
+  --r: 18px;
+  container-type: inline-size;
+  display: grid;
+  grid-auto-flow: column;
+  align-items: center;
+  height: calc(var(--h) * 3 + 8px);
+  padding: 0 10px;
+  overflow: hidden;
+}
+.roll > .lens {
+  position: absolute;
+  z-index: 0;
+  left: 3px;
+  right: 3px;
+  top: calc(var(--h) + 4px);
+  height: var(--h);
+  border-radius: 15px;
+  pointer-events: none;
+}
+.wheel,
+.colon {
+  color: var(--ink);
+  font:
+    800 min(calc(var(--h) * 0.8), 18cqw) / 1 "M PLUS 1p",
+    Roboto,
+    "Zen Kaku Gothic New",
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+.wheel {
+  --fade: rgb(0 0 0 / 0.42);
+  position: relative;
+  z-index: 1;
+  height: 100%;
+  touch-action: none;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: opacity 192ms;
+  -webkit-mask: linear-gradient(
+    transparent,
+    var(--fade) 16% 31%,
+    #000 36% 64%,
+    var(--fade) 69% 84%,
+    transparent
+  );
+  mask: linear-gradient(
+    transparent,
+    var(--fade) 16% 31%,
+    #000 36% 64%,
+    var(--fade) 69% 84%,
+    transparent
+  );
+}
+.wheel:active {
+  cursor: grabbing;
+}
+.wheel span {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(var(--h) + 4px);
+  height: var(--h);
+  display: grid;
+  place-items: center;
+  will-change: transform;
+}
+.wheel:focus-visible {
+  outline: 0;
+}
+/* どの列を操作しているかがわかるように、中央の数字だけを囲む */
+.wheel:focus-visible::after {
+  content: "";
+  position: absolute;
+  inset: calc(var(--h) + 10px) 0;
+  border-radius: 10px;
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+}
+.colon {
+  position: relative;
+  z-index: 1;
+  translate: 0 -0.06em;
+  pointer-events: none;
+}
+
+/* ── 折りたたみ（.bay）── 電池ぶたのように横へドラッグすると、半分を超えた位置で端まで動く（--o: 0〜1） */
+/* ふたは周囲と同じ面にし、閉じている間は縁を付けない。開くと、ふたの下からくぼみが現れる */
+.bay,
+.bay.open {
+  --k: calc(0.8 + 0.5 * var(--o, 0));
+  --a: calc((0.044 + 0.036 * var(--o, 0)) * var(--dark));
+  height: 96px;
+  overflow: hidden;
+  background: none;
+  box-shadow: none;
+}
+.bay::before {
+  content: "";
+  position: absolute;
+  inset: 0 64px 0 0;
+  z-index: -1;
+  border-radius: inherit;
+  opacity: min(1, var(--o, 0) * 24);
+  background: color-mix(in srgb, var(--press) calc(var(--o, 0) * 100%), var(--well));
+  box-shadow: var(--rim);
+}
+/* 左端に付いたボタンなので、フォーカスの輪郭は内側に表示する */
+.bay .grip:focus-visible {
+  outline-offset: -2px;
+}
+.bay .inside {
+  position: absolute;
+  inset: 0 64px 0 0;
+  display: grid;
+  align-content: center;
+  gap: 2px;
+  padding: 12px 16px;
+  font-size: var(--mid);
+  line-height: 1.6;
+  visibility: hidden;
+  transition: visibility 256ms;
+}
+.bay.open .inside {
+  visibility: visible;
+}
+.bay .lid {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding-left: calc(var(--o, 0) * 8px);
+  background: var(--face);
+  font-weight: 700;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: pan-y;
+  cursor: grab;
+  transform: translateX(calc(var(--o, 0) * (100% - 64px)));
+}
+.bay .grip svg {
+  rotate: calc(var(--o, 0) * 180deg);
+}
+
+/* ── 長押し（.hold）── 元に戻す・削除・送信・保存の 4 つだけに使う。周囲の円で、ほかのボタンと区別する。
+   1024ms 押し続けると円が閉じて確定する。途中で離すと円が戻り、何も実行しない。大きさは --z（ボタンの直径） */
+.hold {
+  --z: 64px;
+  position: relative;
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: calc(var(--z) * 1.375);
+  height: calc(var(--z) * 1.375);
+}
+.hold.small {
+  --z: 48px;
+}
+/* 48px のボタンと並べるときの大きさ。操作できる範囲は、円の端まで広げる */
+.hold.fit {
+  --z: 36px;
+}
+.hold.fit .key::after {
+  content: "";
+  position: absolute;
+  inset: -7px;
+  border-radius: 50%;
+}
+.hold.fit svg {
+  stroke-width: 2.4;
+}
+.hold.fit .key svg {
+  width: 20px;
+  height: 20px;
+}
+.hold.fit circle {
+  stroke-width: 6;
+}
+.hold > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+  pointer-events: none;
+}
+.hold circle {
+  fill: none;
+  stroke: var(--step);
+  stroke-width: 5;
+}
+.hold circle + circle {
+  stroke: var(--ink);
+  stroke-dasharray: 100 200;
+  stroke-dashoffset: 101;
+  transition: stroke-dashoffset 192ms var(--push);
+}
+.hold .key {
+  --r: 50%;
+  width: var(--z);
+  height: var(--z);
+  min-height: 0;
+  padding: 0;
+  touch-action: none;
+  -webkit-touch-callout: none;
+}
+.hold.go circle + circle {
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 1024ms linear;
+}
+/* 確定したら、円は閉じたまま消える（巻き戻ると、取り消したように見える） */
+.hold.done circle + circle {
+  stroke-dashoffset: 0;
+  opacity: 0;
+  transition: opacity 256ms 256ms;
+}
+.hold:has([aria-disabled="true"]) circle {
+  opacity: 0;
+}
+
+/* ── リング状のメニュー（.orb）── 丸いくぼみを押すと、周囲にリング状のくぼみが開く。選択肢は 2 段まで
+   縁取りはしない。全体を 1 つの浅いくぼみにし、縁の影も 1 回だけ付ける */
+.orb {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 132px;
+  height: 132px;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.orb.open {
+  z-index: 30;
+}
+.orb > .hub {
+  --r: 50%;
+  z-index: 3;
+  width: 76px;
+  height: 76px;
+  padding: 0;
+  line-height: 1.25;
+  touch-action: none;
+}
+/* 指の下にある文字の要素が入れ替わると、Firefox ではポインターのイベントが届かなくなるので、文字ではイベントを受け取らない */
+.hub > *,
+.wheel > * {
+  pointer-events: none;
+}
+.hub b {
+  display: block;
+  font-size: var(--mid);
+}
+.hub small {
+  display: block;
+  color: var(--print);
+  font-size: var(--tiny);
+  font-weight: 700;
+}
+.orb > svg {
+  position: absolute;
+  z-index: 1;
+  left: 50%;
+  top: 50%;
+  width: 1px;
+  height: 1px;
+  overflow: visible;
+}
+.orb .pl {
+  fill: color-mix(in srgb, rgb(var(--shade)) calc(var(--e) * var(--dark)), var(--well));
+  touch-action: none;
+  cursor: pointer;
+}
+.orb .hl {
+  fill: none;
+  stroke: var(--face);
+  opacity: 0.45;
+  pointer-events: none;
+}
+.orb .ch {
+  fill: none;
+  stroke: rgb(var(--shade) / 0.036);
+  pointer-events: none;
+}
+.orb .ch:last-child {
+  fill: var(--tile);
+}
+.orb .dv {
+  fill: none;
+  stroke: rgb(var(--shade) / calc(0.12 * var(--dark)));
+  stroke-width: 1.2;
+  stroke-linecap: round;
+  pointer-events: none;
+}
+.orb .ht {
+  fill: var(--notch);
+}
+.orb > .op {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  top: 50%;
+  width: 80px;
+  height: 32px;
+  margin: -16px 0 0 -40px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--print);
+  font: inherit;
+  font-size: var(--mid);
+  font-weight: 700;
+  line-height: 32px;
+  text-align: center;
+  white-space: nowrap;
+  pointer-events: none;
+  transition: color 64ms;
+}
+.orb > .op.hit {
+  color: var(--ink);
+}
+
+/* ── ツールチップ ── アイコンだけのボタンで、長押し・ホバー・キーボードのフォーカスのときだけ表示する（JS が作る） */
+.name {
+  position: fixed;
+  z-index: 50;
+  left: 0;
+  top: 0;
+  padding: 5px 12px;
+  border-radius: 9px;
+  font-size: var(--mid);
+  font-weight: 700;
+  line-height: 1.4;
+  white-space: nowrap;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 96ms,
+    visibility 96ms;
+}
+.name.on {
+  opacity: 1;
+  visibility: visible;
+}
+/* ツールチップの上にマウスを移しても消えないように、ボタンとの隙間をふさぐ */
+.name::after {
+  content: "";
+  position: absolute;
+  inset: 100% 0 auto;
+  height: 14px;
+}
+.name[data-side="under"]::after {
+  inset: auto 0 100%;
+}
+.name[data-side="right"]::after {
+  inset: 0 100% 0 auto;
+  width: 14px;
+  height: auto;
+}
+.name[data-side="left"]::after {
+  inset: 0 auto 0 100%;
+  width: 14px;
+  height: auto;
+}
+.dim .name {
+  background: var(--tile);
+}
+
+/* ── 上の帯 ── 左端に作品名、右端に音・動き・明暗・リンクのコピー。下へスクロールすると隠れる */
+.appbar.board {
+  --r: 12px;
+  position: sticky;
+  z-index: 40;
+  top: 8px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px;
+  transition:
+    translate 192ms var(--magnet),
+    visibility 192ms;
+}
+.appbar.away {
+  visibility: hidden;
+  translate: 0 calc(-100% - 16px);
+}
+.appbar > .brand {
+  margin-right: auto;
+  padding: 0 8px;
+  color: inherit;
+  font-size: 18px;
+  font-weight: 900;
+  line-height: 48px;
+  text-decoration: none;
+}
+.brand:focus-visible {
+  outline: 2px solid var(--focus);
+  border-radius: 8px;
+}
+/* ページの先頭へ戻るボタン */
+.totop.dent {
+  position: fixed;
+  z-index: 39;
+  right: calc(16px + env(safe-area-inset-right));
+  bottom: calc(16px + env(safe-area-inset-bottom));
+  opacity: 0;
+  visibility: hidden;
+  box-shadow: var(--float);
+  background: var(--face);
+  transition:
+    opacity 128ms,
+    visibility 128ms;
+}
+.totop.on {
+  opacity: 1;
+  visibility: visible;
+}
+/* 狭い画面では、下に表示するお知らせと重ならない高さに置く */
+@media (max-width: 511px) {
+  .totop.dent {
+    bottom: calc(88px + env(safe-area-inset-bottom));
+  }
+}
+
+/* ── 長い文字列（.slip）── 折り返しも省略もせず、欄の中を横にスクロールして読む。続きがある側の端をぼかす */
+.slip {
+  overflow: auto hidden;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  white-space: nowrap;
+}
+.slip.after {
+  -webkit-mask: linear-gradient(90deg, #000 calc(100% - 24px), transparent);
+  mask: linear-gradient(90deg, #000 calc(100% - 24px), transparent);
+}
+.slip.before {
+  -webkit-mask: linear-gradient(270deg, #000 calc(100% - 24px), transparent);
+  mask: linear-gradient(270deg, #000 calc(100% - 24px), transparent);
+}
+.slip.before.after {
+  -webkit-mask: linear-gradient(90deg, transparent, #000 24px calc(100% - 24px), transparent);
+  mask: linear-gradient(90deg, transparent, #000 24px calc(100% - 24px), transparent);
+}
+
+/* ── お知らせ（.notice）── 画面の下に表示し、横か下へスワイプすると閉じる（--m: 0〜1、--x: 横にずれた px）
+   常に 1 枚だけ表示する。残っているお知らせがほかにあれば「ほか2件」と件数で示す */
+.notice.board {
+  position: fixed;
+  z-index: 60;
+  inset: auto 0 calc(16px + env(safe-area-inset-bottom));
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: fit-content;
+  max-width: min(560px, calc(100vw - 24px));
+  min-height: 64px;
+  margin: 0 auto;
+  border: 0;
+  padding: 8px 8px 8px 16px;
+  overflow: visible;
+  font-weight: 700;
+  line-height: 1.5;
+  touch-action: none;
+  visibility: hidden;
+  opacity: min(1, var(--m, 0) * 3);
+  transform: translate(calc(var(--x, 0) * 1px), calc((1 - var(--m, 0)) * (100% + 24px)));
+}
+.notice:not(.on) {
+  display: none;
+}
+.notice.on {
+  visibility: visible;
+}
+.notice > * {
+  flex: none;
+}
+.notice > p {
+  flex: 0 1 auto;
+  margin: 0 8px 0 0;
+}
+.notice > small {
+  margin-right: 8px;
+  color: var(--print);
+  font-size: var(--small);
+  font-weight: 500;
+  white-space: nowrap;
+}
+.notice > .key.pill {
+  padding: 0 20px;
+}
+.notice > [hidden] {
+  display: none;
+}
+/* 成功・失敗のアイコン。色と形の両方で区別する */
+.state-mark {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  background: var(--good);
+  color: var(--on-state);
+}
+.state-mark.bad {
+  background: var(--bad);
+}
+.state-mark svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+/* 部品の中の線画 */
+.glyph {
+  display: block;
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+/* くぼみの中に置く、平らで小さいボタン。二重にくぼませない */
+.nudge {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--nudge, 44px);
+  height: var(--key, 48px);
+  padding: 0;
+  border: 0;
+  border-radius: var(--r, 12px);
+  background: none;
+  color: var(--print);
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: color 128ms;
+}
+.nudge:active {
+  color: var(--ink);
+}
+.nudge svg {
+  transition: scale 128ms var(--seat);
+}
+.nudge:active svg {
+  scale: 0.86;
+}
+.nudge:is(:disabled, [aria-disabled="true"]) {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+.nudge[aria-disabled="true"]:active svg {
+  scale: none;
+}
+.nudge:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: -4px;
+}
+/* 欄の右端の ×（入力があるときだけ表示する）と、閉じるボタン */
+.clear {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  color: var(--print);
+  cursor: pointer;
+  transition: opacity 128ms;
+}
+.clear[hidden] {
+  display: grid;
+  visibility: hidden;
+  opacity: 0;
+}
+.clear svg {
+  display: block;
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: scale 128ms var(--seat);
+}
+.clear:active svg {
+  scale: 0.86;
+}
+.clear:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: -4px;
+}
+
+/* ── OS の設定に合わせる ── */
+/* ホバーすると、押下時の半分くらいの深さにくぼむ */
+@media (hover: hover) {
+  button.dent:not(:disabled, [aria-disabled="true"], [aria-pressed="true"], .down):hover:not(
+      :active
+    ),
+  :is(.ck, .ico, .sw):hover
+    > input:not(:disabled, [aria-disabled="true"], :checked)
+    + .dent:not(:active) {
+    --k: 1.05;
+    --a: calc(0.062 * var(--dark));
+    background-color: color-mix(in srgb, var(--well) 50%, var(--press));
+  }
+}
+@media (prefers-contrast: more) {
+  :root {
+    --line: #383436;
+    --print: #383436;
+  }
+  :root.dim {
+    --line: #eceaec;
+    --print: #eceaec;
+  }
+  .dent {
+    outline: 1px solid var(--line);
+  }
+  .tile,
+  .slug,
+  .lens,
+  .chan i,
+  .fader:not(.flat)::before {
+    outline: 2px solid var(--line);
+    outline-offset: -1px;
+  }
+  .bay {
+    outline: 0;
+  }
+  .bay::before {
+    outline: 1px solid var(--line);
+    outline-offset: -1px;
+  }
+  .field:focus-within {
+    outline: 3px solid var(--focus);
+  }
+}
+/* 動きを減らす。OS の設定か、ページの「動き」のボタンに応じて JS が :root に付ける（UI.still） */
+.still {
+  .dent,
+  .bay .inside {
+    transition-duration: 0s;
+  }
+  .notice.board {
+    transform: none;
+  }
+  .appbar {
+    transition: none;
+  }
+  .dent > :is(.lb, svg),
+  .dent::before,
+  .it svg,
+  .it > span {
+    scale: none !important;
+    transition: none;
+  }
+}
+/* 印刷するときは、白い背景に黒い文字で、本文だけを出力する */
+@media print {
+  :root,
+  :root.dim {
+    --face: #fff;
+    --well: #fff;
+    --press: #fff;
+    --tile: #fff;
+    --step: #ccc;
+    --ink: #000;
+    --print: #000;
+    --link: #000;
+    color-scheme: light;
+  }
+  .board,
+  .float,
+  .dent,
+  .tile,
+  .dent::before {
+    background: none !important;
+    box-shadow: none !important;
+  }
+  button.dent,
+  .hold,
+  .ico,
+  .orb,
+  .notice.board,
+  .appbar,
+  .totop,
+  .name,
+  .clear {
+    display: none !important;
+  }
+}
+/* ハイコントラストモードでは、背景と影が消えるので、線で表示する */
+@media (forced-colors: active) {
+  :root,
+  :root.dim {
+    --face: Canvas;
+    --well: Canvas;
+    --press: Canvas;
+    --tile: Canvas;
+    --step: GrayText;
+    --ink: CanvasText;
+    --print: CanvasText;
+    --focus: Highlight;
+    --notch: GrayText;
+  }
+  .board,
+  .float {
+    outline: 1px solid CanvasText;
+  }
+  .dent {
+    outline: 1px solid ButtonBorder;
+    outline-offset: -1px;
+  }
+  .dent:is(.goal, .deep),
+  .key[aria-pressed="true"],
+  input:checked + .dent {
+    outline: 2px solid Highlight;
+  }
+  .dent.deep {
+    color: ButtonText;
+  }
+  .state-mark {
+    outline: 1px solid CanvasText;
+  }
+  .dent:is(:disabled, [aria-disabled="true"]),
+  .dent.flat,
+  input:is(:disabled, [aria-disabled="true"]) + .dent {
+    color: GrayText;
+    outline-color: GrayText;
+  }
+  .dent:focus-visible,
+  input:focus-visible + .dent,
+  .fader:has(:focus-visible) {
+    outline: 3px solid Highlight;
+    outline-offset: 2px;
+  }
+  .bay {
+    outline: 0;
+  }
+  .bay::before {
+    outline: 1px solid ButtonBorder;
+    outline-offset: -1px;
+  }
+  .tile,
+  .fader:not(.flat)::before {
+    outline: 2px solid ButtonText;
+    outline-offset: -2px;
+  }
+  .chan i {
+    outline: 2px solid ButtonText;
+  }
+  input:is(:disabled, [aria-disabled="true"]) + .chan i {
+    outline: 1px solid GrayText;
+  }
+  .slug,
+  .lens {
+    outline: 3px solid Highlight;
+  }
+  .fader::after,
+  .vfader > i::after,
+  .dots i {
+    forced-color-adjust: none;
+  }
+  .orb .pl {
+    fill: Canvas;
+  }
+  .orb .pl:nth-child(3) {
+    stroke: CanvasText;
+    stroke-width: 3;
+  }
+  .orb .ch {
+    stroke: none;
+  }
+  .orb .ch:last-child {
+    stroke: Highlight;
+    stroke-width: 3;
+  }
+  .orb .dv {
+    stroke: GrayText;
+  }
+}

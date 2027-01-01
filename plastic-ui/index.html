@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="ja" class="one">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Proto｜部品</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect y='3' width='16' height='10' rx='3' fill='%23cfcacf'/%3E%3Crect x='7' y='4' width='8' height='8' rx='2' fill='%2349e0b2'/%3E%3C/svg%3E">
+<script>
+// 保存した明暗と動きの設定を使う。なければ、html の data-theme か OS の設定に合わせる。最初の描画の前に決めるので、ちらつかない
+{
+  const root = document.documentElement;
+  const saved = (name) => { try { return JSON.parse(localStorage.getItem(`proto.${name}`)); } catch { return null; } };
+  const night = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+  root.classList.toggle("dim", !(saved("light") ?? !night));
+  root.classList.toggle("still", !(saved("move") ?? !matchMedia("(prefers-reduced-motion: reduce)").matches));
+}
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap" rel="stylesheet">
+<!-- 数字だけ、どれも同じ幅の書体にする -->
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+1p:wght@500;700;800&text=0123456789ABCDEF%25%3A%2B%2C.%2F%23%C2%A5%C3%97%E2%88%92&display=swap" rel="stylesheet">
+<link href="plastic-ui.css" rel="stylesheet">
+<link href="plastic-ops.css" rel="stylesheet">
+<link href="plastic-tools.css" rel="stylesheet">
+<link href="sample/sample.css" rel="stylesheet">
+</head>
+<body>
+<main><div class="bg"></div>
+<header class="board appbar" id="bar">
+  <a class="brand" href="#">Proto</a>
+  <div id="toneBar"><div class="dent groove" id="tone" role="radiogroup" aria-label="強調色"><button type="button" class="it" role="radio" aria-label="1色"></button><button type="button" class="it" role="radio" aria-label="グレー"></button><button type="button" class="it" role="radio" aria-label="色分け"></button></div></div>
+  <label class="ico" data-name="音"><input class="vh" type="checkbox" role="switch" id="snd" aria-label="音" autocomplete="off"><span class="dent key sq"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="body" d="M3.5 9.5H7l5-4.5v14l-5-4.5H3.5z"/><path class="wave" pathLength="1" d="M15.5 9q2.5 3 0 6"/><path class="wave" pathLength="1" d="M18.3 6.5q4.7 5.5 0 11"/><path class="mute" pathLength="1" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></span></label>
+  <label class="ico" data-name="動き"><input class="vh" type="checkbox" role="switch" id="move" aria-label="動き" autocomplete="off" checked><span class="dent key sq"><svg viewBox="0 0 24 24" aria-hidden="true"><circle class="walk" cx="15.5" cy="12" r="5.5"/><path class="wave" pathLength="1" d="M2.5 7.5h5.5"/><path class="wave" pathLength="1" d="M1.5 12h5"/><path class="wave" pathLength="1" d="M4 16.5h4"/><path class="mute" d="M2 9.5l5 5M7 9.5l-5 5"/></svg></span></label>
+  <label class="ico" data-name="明るさ"><input class="vh" type="checkbox" role="switch" id="room" aria-label="明るいテーマ" autocomplete="off" checked><span class="dent key sq"><svg viewBox="0 0 24 24" aria-hidden="true"><mask id="bite"><path fill="#fff" d="M0 0h24v24H0z"/><circle class="cut" cx="12" cy="12" r="7"/></mask><circle class="core" cx="12" cy="12" r="8" mask="url(#bite)"/><path class="rays" d="M12 1.8v2.4M12 19.8v2.4M1.8 12h2.4M19.8 12h2.4M4.8 4.8l1.7 1.7M17.5 17.5l1.7 1.7M4.8 19.2l1.7-1.7M17.5 6.5l1.7-1.7"/></svg></span></label>
+  <button type="button" class="dent key sq" id="share" aria-label="リンクをコピー" data-icon="link"></button>
+</header>
+<section>
+  <header><h1><span class="ib">操作する部分は、</span><span class="ib">くぼんでいる</span></h1>
+  <p class="lead">白いプラスチック調のUIコンポーネントです。操作する部分がくぼみ、中のチップが磁石のように動きます。</p></header>
+  <div class="board pad unit">
+    <div class="dent roll" id="roll" role="group" aria-label="残り時間">
+      <i class="lens tile"></i>
+      <div class="wheel" role="spinbutton" tabindex="0" aria-label="時間"></div><span class="colon" aria-hidden="true">:</span>
+      <div class="wheel" role="spinbutton" tabindex="0" aria-label="分"></div><span class="colon" aria-hidden="true">:</span>
+      <div class="wheel" role="spinbutton" tabindex="0" aria-label="秒"></div>
+    </div>
+    <div class="side">
+      <span class="vh" role="timer" id="rest"></span><span class="vh" role="status" id="state">カウントダウン中</span>
+      <p class="info"><svg viewBox="0 0 24 24" role="img" aria-label="終わる時刻"><path d="M6 17V11a6 6 0 0 1 12 0v6l1.5 2h-15zM10.3 21.5h3.4"/></svg><span class="n" id="end"></span></p>
+      <div class="row"><button type="button" class="dent key pill goal" id="go">一時停止</button><button type="button" class="dent key pill" id="reset">リセット</button></div>
+    </div>
+  </div>
+</section>
+
+<section><div class="board pad">
+  <h2><span class="ib">深いほど影が広がります。</span><span class="ib">色は重要な部分だけ</span></h2>
+  <p class="lead">図は、面の断面です。ホバーすると少し、押すとさらに深くくぼみます。オンの間は押した深さのままです。無効なときは平らになります。</p>
+  <ul class="states" id="states"></ul>
+</div></section>
+
+<section><div class="board pad">
+  <h2>部品</h2>
+  <p class="lead">どの部品もタッチで操作できます。チップは、押しても、ドラッグしても動きます。背景色が付くのは、主要なボタン、オンの状態、選択した量、削除ボタンだけです。周りに円があるボタンは、長押しで実行します。</p>
+  <ul class="parts">
+    <li style="--chip: #49e0b2"><div><h3>ボタン</h3><p class="say">画面で最も重要なボタンだけに色を付けます。完了すると、文字がチェックマークに変わります。キャンセルボタンと並べるときは、決定ボタンを右に置きます。</p></div><div class="row"><button type="button" class="dent key pill">キャンセル</button><button type="button" class="dent key pill goal" id="add">追加</button></div></li>
+    <li style="--chip: #cfe000"><div><h3>スイッチ</h3><p class="say">四角いチップが、みぞの中を横に動きます。中央を越えると、反対の端に吸い付きます。</p></div><label class="sw"><input class="vh" type="checkbox" role="switch" checked><span class="dent chan"><i></i></span>通知</label></li>
+    <li><div><h3>1つ選ぶ</h3><p class="say">選択肢は1本のみぞでつながっています。押した項目まで、1枚のチップが移動します。</p></div><div class="dent groove" role="radiogroup" aria-label="期間"><label><input class="vh" type="radio" name="span" value="w"><span class="it">週</span></label><label><input class="vh" type="radio" name="span" value="m" checked><span class="it">月</span></label><label><input class="vh" type="radio" name="span" value="y"><span class="it">年</span></label></div></li>
+    <li><div><h3>横スクロール</h3><p class="say">中央のチップが現在の項目です。ゆっくりドラッグすると1つずつ、スワイプするとまとめて送れます。</p></div><div class="send"><button type="button" class="dent key sq" id="prev" aria-label="前"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><div class="dent rail" id="rail" aria-label="テーマ"></div><button type="button" class="dent key sq" id="next" aria-label="次"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div></li>
+    <li><div><h3>リング状のメニュー</h3><p class="say">押したまま選択肢まで指を動かすと、外側に次の選択肢が開きます。離すと確定し、中央に戻して離すとキャンセルです。1つずつ押して選ぶこともできます。</p></div><div class="orb" id="orb"></div></li>
+    <li style="--chip: #fba342"><div><h3>複数選ぶ</h3><p class="say">複数の項目を選べます。オンの状態は、色とチェックマークで示します。</p></div><div class="row"><label class="ck"><input class="vh" type="checkbox" checked><span class="dent key sq"></span>朝</label><label class="ck"><input class="vh" type="checkbox"><span class="dent key sq"></span>昼</label><label class="ck"><input class="vh" type="checkbox" checked><span class="dent key sq"></span>夜</label></div></li>
+    <li style="--chip: #ffc93c"><div><h3>スライダー</h3><p class="say">始点からつまみまでを色で塗ります。横の欄に数値を入力することもできます。25 %ごとの目盛りに近づくと吸い付きます。</p></div><div><div class="lab"><label for="bright">明るさ</label></div><div class="dent fader mag" data-unit="%"><input type="range" id="bright" min="0" max="100" value="60"></div></div></li>
+    <li><div><h3>増減</h3><p class="say">押し続けると連続して変わります。数値を直接入力することもできます。最小値・最大値になるとボタンが無効になり、押すと理由を表示します。</p></div><div class="counter" id="people" role="group" aria-label="人数"><button type="button" class="dent key sq" aria-label="1人減らす"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button><span class="num"><span class="n"></span><span aria-hidden="true">人</span></span><button type="button" class="dent key sq" aria-label="1人増やす"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div></li>
+    <li><div><h3>入力欄</h3><p class="say">枠線は使わず、くぼみで示します。入力中は少し深くなります。*は必須の欄です。?を押すと、短い説明を表示します。</p></div><div class="ask" data-help="一覧やお知らせに表示する名前です。"><label for="who">名前</label><div class="dent field"><input type="text" id="who" value="机の上のタイマー" placeholder="例：机の上のタイマー" autocomplete="off" required></div></div></li>
+    <li><div><h3>折りたたみ</h3><p class="say">ふたを横に引くと開きます。半分を越えると、端まで動きます。</p></div><div class="dent bay"><div class="inside" id="inside"><b>詳細設定</b><span>自動で消える時間：10分</span><span>秒の表示：あり</span></div><div class="lid"><button type="button" class="dent key sq grip" aria-controls="inside" aria-label="詳細設定" data-names="off"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button><span aria-hidden="true">詳細設定</span></div></div></li>
+    <li><div><h3>長押しで実行するボタン</h3><p class="say">元に戻す・削除・送信・保存だけに使います。1回押しただけでは実行されません。1秒間押し続けて円が閉じると実行し、途中で離すとキャンセルです。Enterの長押しでも実行できます。</p></div><div class="row holds"><div class="hold"><button type="button" class="dent key goal" id="keepIt" aria-label="保存" data-icon="save"></button></div><div class="hold"><button type="button" class="dent key" id="sendIt" aria-label="送信" data-icon="send"></button></div></div></li>
+    <li><div><h3>一覧</h3><p class="say">縦につながったみぞの中を、選択した行までチップが移動します。</p></div><div class="dent groove list" role="radiogroup" aria-label="音"><label><input class="vh" type="radio" name="tune" checked><span class="it"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l5 5 9-11"/></svg><span>木の音</span><small class="n">00:00:12</small></span></label><label><input class="vh" type="radio" name="tune"><span class="it"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l5 5 9-11"/></svg><span>ベル</span><small class="n">00:00:08</small></span></label><label><input class="vh" type="radio" name="tune"><span class="it"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l5 5 9-11"/></svg><span>波</span><small class="n">00:00:30</small></span></label></div></li>
+    <li style="--chip: #f17b99"><div><h3>進み具合</h3><p class="say">操作できない表示なので、くぼみも色も付けません。四角が左から順に濃くなります。</p></div><div><div class="lab"><span></span><span id="dotsv" role="status"><span class="n n3"></span><span class="n"> %</span></span></div><div class="dots" id="dots"></div></div><div class="row"><button type="button" class="dent key pill goal" id="load">開始</button></div></li>
+    <li><div><h3>削除と元に戻す</h3><p class="say">削除ボタンは、失敗と同じ色です。削除したデータは、常に同じ場所にある「元に戻す」ボタンかCtrl+Zで、1つずつ戻せます。</p></div><div class="row"><div class="dent tray" id="tray" aria-hidden="true"></div><div class="row holds"><div class="hold small"><button type="button" class="dent key" id="undo" aria-label="元に戻す" data-icon="undo"></button></div><div class="hold small"><button type="button" class="dent key deep" id="remove" aria-label="1件を削除" data-icon="trash"></button></div></div></div></li>
+  </ul>
+</div></section>
+
+<section>
+  <header><h2>ナビゲーションとツールバー</h2>
+  <p class="lead">同じ部品を、画面の上下左右に配置した13種類の例です。すべて操作できます。アイコンの名前は、ホバー、フォーカス、長押しで表示されます。</p></header>
+  <div class="board stage"><div class="dent" id="stage"><canvas id="cv" role="img" aria-label="キャンバス"></canvas>
+    <div class="float" id="dock"><button type="button" class="dent key sq tug" id="tug" aria-label="ツールバーを次の辺へ移動。矢印キーで辺を選択" data-name="移動"></button><button type="button" class="dent key sq goal own" id="ink"></button><div class="hold fit"><button type="button" class="dent key" id="back" aria-label="元に戻す"></button></div></div></div></div>
+  <div class="cap"><h3>1. 上下左右に移動できる</h3><p class="say">左端のつまみをドラッグすると、近い辺に吸い付きます。押すだけでも次の辺に移動します。イラストや図形を描く画面に向いています。</p></div>
+  <h3 class="sub">画面の下</h3>
+  <div class="phones">
+    <div><div class="board phone"><div class="clip"><div class="pg" id="p2"></div><div class="dock" id="d2"></div></div></div><div class="cap"><h3>2. つながったみぞ</h3><p class="say">基本の形です。押した項目まで、1枚のチップが移動します。項目が3〜5個のアプリに向いています。</p></div></div>
+    <div><div class="board phone"><div class="clip"><div class="pg" id="p3"></div><div class="dock" id="d3"></div></div></div><div class="cap"><h3>3. 選択した項目が広がる</h3><p class="say">現在の項目だけに名前を表示します。アイコンだけで意味が伝わる項目に向いています。</p></div></div>
+    <div><div class="board phone"><div class="clip"><div class="pg" id="p4"></div><div class="dock" id="d4"></div></div></div><div class="cap"><h3>4. 作成ボタン付き</h3><p class="say">ページの切り替えは四角いみぞ、作成ボタンは丸いくぼみです。特によく使う操作が1つあるアプリに向いています。</p></div></div>
+    <div><div class="board phone"><div class="clip"><div class="pg" id="p5" role="region" aria-label="写真の一覧" tabindex="0"></div><div class="float solo shrink" id="d5"></div></div></div><div class="cap"><h3>5. スクロールで縮む</h3><p class="say">下へスクロールすると現在の項目だけに縮み、上へ戻すか押すと広がります。写真や記事を大きく表示する画面に向いています。</p></div></div>
+    <div><div class="board phone"><div class="clip"><div id="p6"></div><div class="dock"><div class="dent rail tint" id="belt" aria-label="景色" style="--chip: #70b7fa"></div></div></div></div><div class="cap"><h3>6. 横スクロール</h3><p class="say">中央に来た項目が選択されます。スワイプでまとめて送れます。項目が7個以上ある場合に向いています。</p></div></div>
+    <div><div class="board phone"><div class="clip"><div class="pg" id="p7"></div><div id="hd7"></div><div class="dock" id="d7"></div></div></div><div class="cap"><h3>7. 選択するとツールに変わる</h3><p class="say">写真を選択すると、一覧の見出しが、選択した数とツールに変わります。左上のチェックボックスですべて選択できます。「元に戻す」は、常にナビゲーションの右にあります。複数の項目をまとめて操作する画面に向いています。</p></div></div>
+  </div>
+  <h3 class="sub">画面の左右</h3>
+  <div class="board wide"><div class="edit"><div id="d8" style="display: contents"></div><div class="big"><div id="p8"></div><div id="p8w"></div></div>
+    <div class="adjust"><output class="n" id="o8"></output><div class="dent vfader" id="f8" role="slider" tabindex="0" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100"><i class="tile"></i></div><button type="button" class="dent key sq" id="cmp8" aria-label="元の写真"></button><div class="hold small"><button type="button" class="dent key" id="rs8" aria-label="初期値に戻す"></button></div></div></div></div>
+  <div class="cap"><h3>8. 左で選び、右で調整</h3><p class="say">左で項目を選び、右のスライダーで強さを調整します。スライダーの下のボタンを押している間は、元の写真を表示します。写真や音声の編集画面に向いています。</p></div>
+  <div class="board wide"><div class="app"><div id="sb"><button type="button" class="dent key sq" id="fold"></button></div><div class="mail"><div id="list9"></div><div id="rd9" class="prose"></div></div></div></div>
+  <div class="cap"><h3>9. 折りたためるサイドバー</h3><p class="say">上のボタンを押すと、アイコンだけの細い表示になります。PCやタブレットで、項目の名前を常に表示したい場合に向いています。</p></div>
+  <div class="phones">
+    <div><div class="board phone"><div class="clip"><svg id="map" role="img" aria-label="地図"></svg><div class="right"><div class="float solo" id="d10"></div></div><div class="right"><div class="float solo"><div class="dent stack"><button type="button" class="dent key sq" id="zi" aria-label="拡大"></button><div class="dent vfader" id="zf" role="slider" tabindex="0" aria-label="地図の大きさ" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100"><i class="tile"></i></div><button type="button" class="dent key sq" id="zo" aria-label="縮小"></button></div></div><div class="float solo"><button type="button" class="dent key sq goal" id="here" aria-label="現在地" style="--chip: #70b7fa"></button></div></div></div></div><div class="cap"><h3>10. 右端に配置する</h3><p class="say">親指が届く右側に、縦に並べます。地図はドラッグで動かせます。地図やカメラなど、全画面で表示する内容に向いています。</p></div></div>
+    <div><div class="board phone"><div class="clip"><div class="pg" id="p11"></div><div id="arc" role="navigation" aria-label="天気"></div></div></div><div class="cap"><h3>11. 親指の弧</h3><p class="say">片手で持ったときの、親指の動きに沿って並べます。隅のボタンで、右手用と左手用を切り替えます。</p></div></div>
+    <div><div class="board phone"><div class="clip"><div class="pg prose" id="p12" role="region" aria-label="灯台の番" tabindex="0"></div><div id="mk" style="--chip: #fc7e74"></div><div class="float" id="drawer"><div class="float tab"><button type="button" class="dent key" id="tab12" aria-expanded="false" aria-label="ツールを開く" data-names="off"></button></div></div></div></div><div class="cap"><h3>12. 引き出す</h3><p class="say">通常は右端のつまみだけを表示し、ドラッグするか押すとツールが開きます。本や動画などの閲覧画面に向いています。</p></div></div>
+  </div>
+  <h3 class="sub">画面の上</h3>
+  <div class="board write"><div id="bar13" role="toolbar" aria-label="書式ツール"></div><div class="dent" id="paper" contenteditable="true" role="textbox" aria-multiline="true" aria-label="文章" spellcheck="false"></div></div>
+  <div class="cap"><h3>13. 文字の書式ツールバー</h3><p class="say">1つだけ選ぶ項目はつながったみぞ、個別にオンにできる項目は離れたボタンです。文章を押して選択すると、その段落に適用されます。</p></div>
+</section>
+
+<section><div class="board pad">
+  <h2>読み込み中</h2>
+  <p class="lead">読み込み中の表示です。どの部品も、処理の前後で大きさが変わりません。</p>
+  <ul class="parts">
+    <li style="--chip: #49e0b2"><div><h3>ボタンの処理中</h3><p class="say">処理中は、小さくなったチップがみぞの端から端へ動きます。完了すると元の大きさに戻り、チェックマークを表示します。処理中にもう一度押しても受け付けません。</p></div><div class="row"><button type="button" class="dent key pill goal" id="opTurn">変換</button></div></li>
+    <li style="--chip: #70b7fa"><div><h3>失敗と再試行</h3><p class="say">失敗すると、ボタンが失敗の色になり、再試行の矢印に変わります。画面の下にも、短い文と「再試行」を表示します。このデモでは、1回目が失敗、2回目が成功です。</p></div><div class="row"><button type="button" class="dent key pill goal" id="opSync">同期</button></div></li>
+    <li><div><h3>読み込みアイコン</h3><p class="say">四角が、空いた位置へ1つずつ移動して回ります。文字の横、部品の中、画面の中央に使う3つのサイズがあります。</p></div><div class="waits" id="opWaits" role="img" aria-label="読み込みアイコン"><span class="wait" style="--z: 20px"><i></i><i></i><i></i></span><span class="wait" style="--z: 36px"><i></i><i></i><i></i></span><span class="wait" style="--z: 72px"><i></i><i></i><i></i></span></div></li>
+    <li><div><h3>一覧の読み込み</h3><p class="say">内容と同じ大きさの四角を先に表示し、読み込めたものから置き換えます。</p></div><div class="skel" id="opRows"></div><div class="row"><button type="button" class="dent key sq" id="opRowsAgain" aria-label="一覧を再読み込み" data-icon="again"></button></div></li>
+    <li><div><h3>画像の読み込み</h3><p class="say">四角が1つずつ消えて、画像が見えてきます。</p></div><div class="unveil" id="opPhoto" role="img" aria-label="海のイラスト"></div><div class="row"><button type="button" class="dent key sq" id="opPhotoAgain" aria-label="画像を再読み込み" data-icon="again"></button></div></li>
+    <li><div><h3>引っ張って更新</h3><p class="say">下に引くと四角が並び、3つそろったところで離すと更新します。ボタンでも更新できます。</p></div><div class="dent refresh" id="opPull"><div class="slab"></div></div><div class="row"><button type="button" class="dent key sq" id="opPullAgain" aria-label="更新" data-icon="again"></button></div></li>
+    <li><div><h3>中断できる読み込み</h3><p class="say">押すと矢印が四角に変わり、円が閉じていきます。もう一度押すとキャンセルできます。</p></div><div class="getter" id="opGet"><button type="button" class="dent key" aria-label="ダウンロード"></button></div></li>
+    <li><div><h3>下書きの保存</h3><p class="say">入力が止まると、右端のアイコンが回り、下書きを保存するとチェックマークに変わって消えます。正式な保存は、長押しのボタンで行います。</p></div><div class="ask"><label for="opMemo">メモ</label><div class="dent field"><input type="text" id="opMemo" value="明日は09:00に集合" autocomplete="off"></div></div></li>
+  </ul>
+</div></section>
+
+<section><div class="board pad">
+  <h2>選択</h2>
+  <p class="lead">選択中の項目は、常に1枚の白いチップで示します。縦、横、斜めのどの並びでも、選択した位置まで移動します。</p>
+  <ul class="parts">
+    <li><div><h3>メニュー</h3><p class="say">現在の項目がボタンに重なる位置に開きます。押したままドラッグして、離しても選択できます。</p></div><div class="menu" id="opMenu"></div></li>
+    <li style="--chip: #fba342"><div><h3>親子のチェックボックス</h3><p class="say">すべて選択するとチェックマーク、一部だけの場合は横線になります。</p></div><div class="checks" id="opAll"><label class="ck whole"><input class="vh" type="checkbox"><span class="dent key sq"></span>全部</label><div class="kids"><label class="ck"><input class="vh" type="checkbox" checked><span class="dent key sq"></span>写真</label><label class="ck"><input class="vh" type="checkbox"><span class="dent key sq"></span>動画</label><label class="ck"><input class="vh" type="checkbox"><span class="dent key sq"></span>書類</label></div></div></li>
+    <li style="--chip: #f17b99"><div><h3>アイコンの切り替え</h3><p class="say">オンの間は背景に色が付き、アイコンも塗りに変わります。</p></div><div class="row" id="opFlips"><label class="ico flip"><input class="vh" type="checkbox" role="switch" aria-label="お気に入り" checked><span class="dent key sq" data-icon="heart"></span></label><label class="ico flip"><input class="vh" type="checkbox" role="switch" aria-label="しおり"><span class="dent key sq" data-icon="keep"></span></label><label class="ico flip"><input class="vh" type="checkbox" role="switch" aria-label="固定"><span class="dent key sq" data-icon="tack"></span></label></div></li>
+    <li><div><h3>色</h3><p class="say">選択した色の下に、白いチップが移動します。</p></div><div class="dent swatches" id="opColors" role="radiogroup" aria-label="色"></div></li>
+    <li><div><h3>評価</h3><p class="say">押した星、またはドラッグした位置まで塗られます。</p></div><div class="dent rate" id="opRate"><input class="vh" type="range" min="0" max="5" value="3" aria-label="評価"></div></li>
+    <li><div><h3>範囲</h3><p class="say">両端をドラッグすると範囲の長さが変わり、中央をドラッグすると全体が移動します。</p></div><div><div class="lab">時間帯<span class="n" id="opSpanText" aria-hidden="true"></span></div><div class="dent span" id="opSpan"><input class="vh" type="range" min="0" max="48" value="18" aria-label="開始"><input class="vh" type="range" min="0" max="48" value="36" aria-label="終了"></div></div></li>
+    <li><div><h3>日付</h3><p class="say">選択した日まで、色のチップが移動します。輪郭だけの日は今日です。</p></div><div class="calendar" id="opDate"></div></li>
+  </ul>
+</div></section>
+
+<section><div class="board pad">
+  <h2>入力</h2>
+  <p class="lead">入力中はくぼみが深くなります。エラーや残りの文字数は、部品の中か、あらかじめ空けた場所に表示するため、レイアウトは動きません。</p>
+  <ul class="parts">
+    <li><div><h3>検索</h3><p class="say">入力中は結果を更新しません。Enterか右のボタンを押すと検索し、一致した文字が濃くなります。×は、入力があるときだけ表示します。</p></div><div><div class="dent field" id="opSearch"><input type="text" inputmode="search" enterkeyhint="search" autocomplete="off" placeholder="例：うみ" aria-label="検索"></div><div class="hits" id="opHits"></div><span class="vh" role="status" id="opHitCount"></span></div></li>
+    <li><div><h3>パスワード</h3><p class="say">目のボタンで、文字の表示と非表示を切り替えます。開いたときは、必ず非表示から始まります。四角はパスワードの強度で、長く、文字の種類が多いほど濃くなります。</p></div><div class="ask"><label for="opPass">パスワード</label><div class="password" id="opPassBox"><div class="dent field"><input type="password" id="opPass" value="sora-to-umi" autocomplete="off" autocapitalize="off" spellcheck="false"></div></div><div class="strength" id="opStrength"></div></div></li>
+    <li><div><h3>確認コード</h3><p class="say">入力するたびに、白いチップが次の桁に移動します。6桁を入力すると自動で確認します。このデモでは、000000だけがエラーになります。</p></div><div class="dent digits" id="opDigits"></div></li>
+    <li><div><h3>複数行の入力</h3><p class="say">円が閉じるまで入力できます。数字は残りの文字数です。</p></div><div><div class="lab"><label for="opArea">ひとこと</label><span class="remain" id="opRemain"></span></div><div class="dent field area" id="opAreaBox"><textarea id="opArea">灯台の上から見た海が、とてもきれいでした。</textarea></div></div></li>
+    <li><div><h3>入力エラー</h3><p class="say">フォーカスが外れたときだけ、欄の下に短い文でエラーを表示します。修正すると、すぐに消えます。</p></div><div class="ask"><label for="opMail">メール</label><div class="dent field" id="opMailBox"><input type="text" inputmode="email" id="opMail" value="umi@" placeholder="例：umi@example.com" required autocomplete="off" autocapitalize="off" spellcheck="false"></div><p class="hint" id="opMailHint" role="status"></p></div></li>
+    <li><div><h3>ファイル</h3><p class="say">押して選択するか、画面にドラッグ＆ドロップします。ドラッグ中は、ドロップできる場所を色の輪郭で囲みます。デモのため、ファイルは送信しません。</p></div><div class="dent drop" id="opDrop"><input type="file" accept=".png,.jpg,.jpeg,.webp,.pdf,.txt" aria-label="ファイルを選択"></div></li>
+    <li><div><h3>タグの追加</h3><p class="say">Enterを押すと、タグになります。空の欄でBackspaceを押すと、最後のタグから順に選択して削除できます。</p></div><div><div class="lab"><label for="opTag">タグ</label></div><div class="dent tags" id="opTags"><input type="text" id="opTag" autocomplete="off" enterkeyhint="done"></div></div></li>
+  </ul>
+</div></section>
+
+<section><div class="board pad">
+  <h2>操作</h2>
+  <p class="lead">ドラッグで操作する部品です。離すと近い位置に吸い付きます。どの部品も、キーボードかボタンでも操作できます。</p>
+  <ul class="parts">
+    <li><div><h3>並べ替え</h3><p class="say">3本線をドラッグするか、右の矢印ボタンで上下に動かします。ドラッグ中の行は色の輪郭で囲み、移動先に細い線を表示します。</p></div><ul class="dent sort" id="opSort"><li><button type="button" class="handle" aria-label="海の写真を移動" data-icon="bars"></button>海の写真</li><li><button type="button" class="handle" aria-label="旅のしおりを移動" data-icon="bars"></button>旅のしおり</li><li><button type="button" class="handle" aria-label="設計メモを移動" data-icon="bars"></button>設計メモ</li><li><button type="button" class="handle" aria-label="買い物の一覧を移動" data-icon="bars"></button>買い物の一覧</li></ul></li>
+    <li><div><h3>スワイプできる行</h3><p class="say">左にずらすと削除、右にずらすと固定のボタンを表示します。左へ大きくスワイプするか、削除ボタンを長押しすると削除します。元に戻せるデータだけに使います。</p></div><div class="dent swipe" id="opSwipe"><button type="button" class="fix" aria-label="固定" data-icon="tack"></button><button type="button" class="bin" aria-label="削除" data-icon="trash"></button><div class="line">海の写真<i data-icon="tack"></i></div></div></li>
+    <li style="--chip: #49e0b2"><div><h3>スライドして決定</h3><p class="say">重要な操作の確定に使います。端まで動かして離すと確定し、途中で離すと元に戻ります。</p></div><div class="dent slide" id="opSlide"><span>注文</span></div></li>
+    <li><div><h3>回転式のつまみ</h3><p class="say">回すと、目盛りごとに止まります。中央の数字を押すと、直接入力できます。</p></div><div class="knob" id="opKnob" aria-label="音量"></div></li>
+    <li><div><h3>2軸の入力</h3><p class="say">縦と横の値を同時に決めます。中央の線に近づくと吸い付きます。</p></div><div><div class="lab">影の向き<span class="xy" aria-hidden="true">横<span class="n" id="opX"></span>縦<span class="n" id="opY"></span></span></div><div class="dent plane" id="opPlane"><input class="vh" type="range" min="-50" max="50" value="20" aria-label="横"><input class="vh" type="range" min="-50" max="50" value="-15" aria-label="縦"></div></div></li>
+    <li><div><h3>比較</h3><p class="say">中央のつまみをドラッグして、加工の前後を比較します。</p></div><div class="compare" id="opCompare"><input class="vh" type="range" min="0" max="100" value="50" aria-label="境目の位置"></div></li>
+    <li><div><h3>穴へのはめ込み</h3><p class="say">同じ形の穴に近づけると、吸い込まれるようにはまります。押すだけでもはめたり外したりできます。</p></div><div class="holes" id="opHoles"></div></li>
+    <li><div><h3>拡大</h3><p class="say">ピンチ操作かダブルタップで拡大します。端を越えて動かすと、離したときに戻ります。</p></div><div class="zoom" id="opZoom" role="img" aria-label="雪の家のイラスト"></div><div class="row"><button type="button" class="dent key sq" id="opMinus" aria-label="縮小" data-icon="minus"></button><button type="button" class="dent key sq" id="opPlus" aria-label="拡大" data-icon="plus"></button></div></li>
+  </ul>
+</div></section>
+
+<section><div class="board pad">
+  <h2>表示と移動</h2>
+  <p class="lead">前面に開く部品は、押した位置から現れ、閉じると押した位置に戻ります。</p>
+  <ul class="parts">
+    <li><div><h3>ダイアログ</h3><p class="say">設定などに使います。変更は、保存ボタンを長押しするまで反映しません。×、外側、Escのどれで閉じても、変更は破棄します。</p></div><div class="row"><button type="button" class="dent key pill" id="opSet">設定</button></div></li>
+    <li><div><h3>ボトムシート</h3><p class="say">親指が届く位置に開きます。つまみを下へドラッグするか、スワイプすると閉じます。エクスポート形式のように、選択してすぐ実行する操作に使います。</p></div><div class="row"><button type="button" class="dent key pill" id="opOut">エクスポート</button></div></li>
+    <li><div><h3>押した位置のメニュー</h3><p class="say">押した位置の近くに開きます。押したままドラッグして選ぶこともできます。右クリックでは、ブラウザー標準のメニューを表示します。</p></div><div class="pressmenu" id="opPress"><button type="button" class="dent key">灯台.png</button></div></li>
+    <li><div><h3>ツールチップ</h3><p class="say">ホバー、長押し、フォーカスのどれかで、アイコンの名前を表示します。Escで閉じます。</p></div><div class="row" id="opNames"><button type="button" class="dent key sq" aria-label="切り抜き" data-icon="crop"></button><button type="button" class="dent key sq" aria-label="回転" data-icon="again"></button><button type="button" class="dent key sq" aria-label="明るさ" data-icon="sun"></button><button type="button" class="dent key sq" aria-label="文字" data-icon="type"></button></div></li>
+    <li><div><h3>ページ送り</h3><p class="say">画像をスワイプするか、矢印か下の点を押します。白いチップが現在のページです。</p></div><div role="group" aria-label="写真"><div class="pages" id="opPages"></div><div class="send"><button type="button" class="dent key sq" id="opPrev" aria-label="前の写真" data-icon="left"></button><div class="dent pager" id="opPager"></div><button type="button" class="dent key sq" id="opAfter" aria-label="次の写真" data-icon="right"></button></div></div></li>
+    <li style="--chip: #49e0b2"><div><h3>ステップ表示</h3><p class="say">配送や作業の進み具合を示します。操作できない表示専用の部品です。入力フォームを段階に分ける用途には使いません。</p></div><div class="stepper" id="opSteps"></div><div class="twin"><button type="button" class="dent key pill" id="opBack">前</button><button type="button" class="dent key pill" id="opNext">次</button></div></li>
+  </ul>
+  <dialog class="board dialog" id="opSetBox" aria-labelledby="opSetName"><h3 id="opSetName">設定</h3><div class="picks"><label class="sw between">お知らせ<input class="vh" type="checkbox" role="switch" checked><span class="dent chan"><i></i></span></label><label class="sw between">下書きを保存<input class="vh" type="checkbox" role="switch" checked><span class="dent chan"><i></i></span></label><div class="dent groove" role="radiogroup" aria-label="並び順"><label><input class="vh" type="radio" name="opOrder" value="new" checked><span class="it">新しい順</span></label><label><input class="vh" type="radio" name="opOrder" value="name"><span class="it">名前順</span></label></div></div><div class="between holds"><div class="hold"><button type="button" class="dent key deep" id="opFirst" aria-label="すべてを初期値に戻す" data-icon="again"></button></div><div class="hold"><button type="button" class="dent key goal" id="opKeep" aria-label="保存" data-icon="save"></button></div></div></dialog>
+  <dialog class="board dialog sheet" id="opOutBox" aria-labelledby="opOutName"><button type="button" class="pullbar" aria-label="閉じる"></button><h3 id="opOutName">灯台のエクスポート</h3><div class="quick" id="opQuick"></div></dialog>
+</div></section>
+
+<section><div class="board pad">
+  <h2>詳細な入力</h2>
+  <p class="lead">数値や色、日時を細かく指定する部品です。どの部品も、直接入力とドラッグの両方で操作できます。</p>
+  <ul class="parts">
+    <li class="tall"><div><h3>数値入力</h3><p class="say">直接入力、横方向のドラッグ、+と−、上下の矢印キーで変更できます。「320*2」のような計算式も入力できます。鎖のボタンをオンにすると、縦横比を固定します。</p></div><div class="numbers" id="mkNumbers"><span>幅</span><div class="dent field number"></div><label class="ico flip link"><input class="vh" type="checkbox" role="switch" aria-label="縦横比を固定" checked><span class="dent key sq" data-icon="link"></span></label><span>高さ</span><div class="dent field number"></div><span>角度</span><div class="dent field number"></div></div></li>
+    <li><div><h3>検索できる選択肢</h3><p class="say">押すと、ボタンが検索欄に変わります。選択肢が多い場合は、一覧の中でスクロールできます。</p></div><div><div class="lab">楽器</div><div class="combo" id="mkCombo"></div></div></li>
+    <li class="tall"><div><h3>カラーピッカー</h3><p class="say">横が鮮やかさ、縦が明るさ、下の帯が色相です。#1A2B3Cの形式で入力するか、カラーサンプルから選ぶこともできます。左下の四角の左半分は元の色で、押すと戻ります。</p></div><div class="color" id="mkColor"></div></li>
+    <li><div><h3>日時</h3><p class="say">数字を続けて入力すると、次の項目に移動します。右のボタンを押すと、カレンダーと回転式の数字で選べます。</p></div><div><div class="lab" id="mkWhenName">公開</div><div class="dent field datetime" id="mkWhen" role="group" aria-labelledby="mkWhenName"></div></div></li>
+  </ul>
+</div></section>
+
+<section><div class="board pad">
+  <h2>表と文章</h2>
+  <p class="lead">多くの行や長い文章を扱う部品です。現在の行は、1枚の白いチップで示します。</p>
+  <ul class="parts">
+    <li class="double"><div><h3>表</h3><p class="say">見出しを押すと並べ替え、並び順は次に開いたときも保持されます。長い文字列は、セルの中で横にスクロールできます。選択した行の品名、数、単価をもう一度押すと、編集できます。</p></div><div><div class="dent table" id="mkTable"></div><p class="between total"><span>合計</span><span class="n" id="mkTotal"></span></p></div></li>
+    <li class="tall"><div><h3>折りたたみ</h3><p class="say">初期状態ではすべて開いています。開閉の状態は、次に開いたときも保持されます。ページ内検索では、閉じた内容も検索され、一致すると開きます。</p></div><div class="folds"><div class="fold" id="fold1"><h4><button type="button" class="dent key"><span class="lb">お届けまで何日かかりますか</span></button></h4><div><div><p>ご注文の翌日に発送します。お届けまでの日数は、地域によって異なります。</p><ul><li><span>関東、東海、関西</span><b>1日</b></li><li><span>東北、北陸、中国、四国</span><b>2日</b></li><li><span>北海道、九州</span><b>2日</b></li><li><span>沖縄、離島</span><b>4日</b></li></ul><p>年末年始は、通常より1〜2日遅くなります。</p></div></div></div><div class="fold" id="fold2"><h4><button type="button" class="dent key"><span class="lb">送料はいくらですか</span></button></h4><div><div><p>全国どこでも <b>480円</b>です。3,000円以上のご注文では無料です。</p></div></div></div><div class="fold" id="fold3"><h4><button type="button" class="dent key"><span class="lb">返品や交換はできますか</span></button></h4><div><div><p>お届けから7日以内であれば可能です。箱と説明書をそろえて、着払いでお送りください。</p><p>使用済みの商品、名入れをした商品、消耗品は返品できません。破損していた場合は、使用後でも交換します。</p><p>返金は、商品の到着から3日ほどで、お支払いと同じ方法で行います。</p></div></div></div></div></li>
+    <li class="double"><div><h3>コードエディター</h3><p class="say">編集中の行に白いチップが移動します。変更した行は、行番号が濃くなります。シンタックスハイライトに対応し、コピーに行番号は含まれません。</p></div><div><div class="dent field code-field" id="mkCode"></div><div class="between counts"><span class="n" id="mkCounts"></span><div class="row holds"><div class="hold small"><button type="button" class="dent key" id="mkRevert" aria-label="変更を元に戻す" data-icon="undo"></button></div><div class="hold small"><button type="button" class="dent key" id="mkRedo" aria-label="やり直す" data-icon="redo"></button></div></div></div></div></li>
+    <li><div><h3>お知らせ</h3><p class="say">画面の下に、1件だけ表示します。操作の結果は、失敗や「再試行」付きのものも含めて、文の長さに応じた時間で消えます。操作と関係のないお知らせは、閉じるまで表示します。値は、押すとコピーできます。</p></div><div class="pile"><div class="row"><button type="button" class="dent key n" id="mkValue1">#49E0B2</button><button type="button" class="dent key n" id="mkValue2">LH-20261231</button></div><div class="row"><button type="button" class="dent key pill" id="mkLoad">読み込み</button><button type="button" class="dent key pill" id="mkNews">新着</button></div></div></li>
+  </ul>
+</div></section>
+
+<section><div class="board pad">
+  <h2>編集ツール</h2>
+  <p class="lead">画像や音を編集する画面で使う部品です。</p>
+  <ul class="parts">
+    <li class="double"><div><h3>図形の編集</h3><p class="say">ドラッグで、移動、拡大縮小、回転ができます。ほかの図形の端や中央にそろうと、吸い付いてガイド線を表示します。何もない場所からドラッグすると、複数の図形を選択できます。</p></div><div><div class="dent shapes" id="mkShapes"></div><div class="desk"><div class="hold small"><button type="button" class="dent key" id="mkUndo" aria-label="元に戻す" data-icon="undo"></button></div><button type="button" class="dent key sq" id="mkTwin" aria-label="複製" data-icon="copy"></button><div class="hold small"><button type="button" class="dent key deep" id="mkDrop" aria-label="削除" data-icon="trash"></button></div><div class="three" id="mkSizes"><div class="dent field number"></div><div class="dent field number"></div><div class="dent field number"></div></div></div></div></li>
+    <li><div><h3>ステップシーケンサー</h3><p class="say">なぞると、連続して音を入力できます。同じ場所をもう一度なぞると消えます。再生すると音が鳴ります。</p></div><div class="dent beats" id="mkBeats"></div><div class="row"><button type="button" class="dent key pill goal" id="mkBeatsPlay"></button><div class="hold small"><button type="button" class="dent key" id="mkBeatsBack" aria-label="元に戻す" data-icon="undo"></button></div><div class="hold small"><button type="button" class="dent key deep" id="mkBeatsClear" aria-label="すべて消去" data-icon="trash"></button></div></div></li>
+    <li><div><h3>波形</h3><p class="say">現在の再生位置を表示します。波形を押すと、その位置から再生します。</p></div><div><div class="lab"><b>朝のベル</b><span class="n" id="mkWaveTime" aria-hidden="true"></span></div><div class="dent waveform" id="mkWave"></div></div><div class="row"><button type="button" class="dent key pill goal" id="mkWavePlay"></button></div></li>
+    <li class="double"><div><h3>分割パネルとツールバー</h3><p class="say">中央の白いチップをドラッグして、左右の幅を変えます。左端まで動かすと、パネルを閉じられます。幅が狭くなると、入りきらないツールを「…」にまとめます。</p></div><div class="panes album" id="mkPanes"><div><div class="dent groove list" role="radiogroup" aria-label="写真" id="mkPhotos"><label><input class="vh" type="radio" name="mkPhoto" checked><span class="it">灯台</span></label><label><input class="vh" type="radio" name="mkPhoto"><span class="it">空</span></label><label><input class="vh" type="radio" name="mkPhoto"><span class="it">あかり</span></label><label><input class="vh" type="radio" name="mkPhoto"><span class="it">海</span></label></div></div><div><div class="toolbar" id="mkTools"></div><figure><svg viewBox="0 0 640 480" preserveAspectRatio="xMidYMid slice" role="img" aria-label="灯台のイラスト" id="mkPicture"><use href="#ground"/><use href="#tower"/></svg></figure></div></div></li>
+  </ul>
+</div></section>
+
+<section><div class="board pad">
+  <h2>グラフとコンパクト版</h2>
+  <p class="lead">数字カード、グラフと、ツールの多い画面に使うコンパクト版です。</p>
+  <ul class="parts">
+    <li class="double"><div><h3>数字カードとグラフ</h3><p class="say">カードを選ぶと、下のグラフが切り替わります。棒に触れている間は、近くに値を表示します。縦軸は常に0から始まります。矢印は、前の同じ期間と比べた変化です。</p></div><div><div class="dent groove cards" id="mkCards"></div><div class="day"><p><small id="mkDay"></small><b class="n" id="mkValue"></b></p><div class="dent groove" role="radiogroup" aria-label="日数" id="mkSpan"><label><input class="vh" type="radio" name="mkSpan" value="7" checked><span class="it">7日</span></label><label><input class="vh" type="radio" name="mkSpan" value="30"><span class="it">30日</span></label></div></div><div class="dent chart" id="mkChart"></div></div></li>
+    <li><div><h3>コンパクト版</h3><p class="say">マウスで操作する画面向けの、高さ32 pxの表示です。タッチ端末では、自動で標準のサイズになります。上の切り替えで、サイズを変更できます。</p></div><div class="pile"><div class="dent groove" role="radiogroup" aria-label="大きさ" id="mkScale"><label><input class="vh" type="radio" name="mkScale" value="small"><span class="it">小さい</span></label><label><input class="vh" type="radio" name="mkScale" value="large"><span class="it">ふつう</span></label></div>
+      <form class="mini panel" id="mkPanel"><div class="pair"><div class="dent field number"></div><div class="dent field number"></div></div><div><div class="lab">描画モード</div><div class="combo" id="mkBlend"></div></div><div><div class="lab"><label for="mkFade">濃さ</label></div><div class="dent fader" data-unit="%"><input type="range" id="mkFade" min="0" max="100" value="80"></div></div><div><div class="lab">配置</div><div class="dent groove" role="radiogroup" aria-label="文字揃え"><label><input class="vh" type="radio" name="mkAlign"><span class="it">左</span></label><label><input class="vh" type="radio" name="mkAlign" checked><span class="it">中</span></label><label><input class="vh" type="radio" name="mkAlign"><span class="it">右</span></label></div></div><div class="between"><label class="sw"><input class="vh" type="checkbox" role="switch" checked><span class="dent chan"><i></i></span>影</label><label class="ck"><input class="vh" type="checkbox"><span class="dent key sq"></span>固定</label></div><div class="between"><div class="hold fit"><button type="button" class="dent key deep" id="mkReset" aria-label="すべてを初期値に戻す" data-icon="again"></button></div><button type="button" class="dent key pill goal" id="mkApply"><span class="lb">適用</span></button></div></form></div></li>
+  </ul>
+</div></section>
+
+<section><div class="board pad">
+  <h2>画面の例</h2>
+  <p class="lead">画像をエクスポートする画面の例です。JPEGでは「背景を透明」、PNGでは「画質」が無効になります。無効な部品を押すと、理由を表示します。デモのため、実際には保存しません。</p>
+  <form class="exp" id="exp">
+    <div class="view">
+      <svg viewBox="0 0 640 480" role="img" aria-label="プレビュー：海辺の灯台のイラスト"><defs><pattern id="chk" width="32" height="32" patternUnits="userSpaceOnUse"><path fill="#fff" d="M0 0h32v32H0z"/><path fill="#d3d5da" d="M0 0h16v16H0zM16 16h16v16H16z"/></pattern><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#2f6fd0"/><stop offset="1" stop-color="#9cc8ef"/></linearGradient><linearGradient id="tw" x1="0" x2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#cfd6e2"/></linearGradient></defs>
+        <rect width="640" height="480" fill="url(#chk)"/>
+        <g id="ground"><rect width="640" height="480" fill="url(#sky)"/><circle cx="156" cy="132" r="48" fill="#fff3c4"/><path d="M0 322h640v158H0z" fill="#1c4f9c"/><path d="M0 322h640v28q-80 14-160 0t-160 0-160 0-160 0z" fill="#3974c6"/><path d="M60 390q40-10 80 0t80 0M170 436q40-10 80 0t80 0" stroke="#7fb0e6" stroke-width="5" fill="none" stroke-linecap="round"/></g>
+        <g id="tower" transform="translate(-24 60) scale(1.05)"><path d="M330 400q22-88 112-92 112-6 198 34v58z" fill="#37475c"/><path d="M330 400q22-88 112-92 60-3 110 6-108 4-140 86z" fill="#50637c"/>
+        <path d="M436 312l14-176h60l14 176z" fill="url(#tw)"/><path d="M446.5 180h67l3.800 44h-74.300zM439.500 268h81l3.500 44h-88z" fill="#e5482b"/><path d="M436 126h88v14h-88z" fill="#37475c"/><path d="M452 88h56v38h-56z" fill="#ffd45e"/><path d="M478 88h5v38h-5z" fill="#37475c"/><path d="M444 90q36-44 72 0z" fill="#e5482b"/></g></svg>
+      <p class="meta"><b id="outn" tabindex="0"></b><span class="n" id="outs"></span></p>
+    </div>
+    <div class="form">
+      <div class="ask" data-help="ファイル名の、作品名と日時の間に入ります。"><label for="fname">補足</label><div class="dent field"><input type="text" id="fname" value="灯台" autocomplete="off"></div></div>
+      <div><div class="lab" id="l1">形式</div><div class="dent groove" role="radiogroup" aria-labelledby="l1"><label><input class="vh" type="radio" name="type" value="png"><span class="it">PNG</span></label><label><input class="vh" type="radio" name="type" value="jpg"><span class="it">JPEG</span></label><label><input class="vh" type="radio" name="type" value="webp" checked><span class="it">WebP</span></label></div></div>
+      <div><div class="lab" id="l2">大きさ</div><div class="dent groove" role="radiogroup" aria-labelledby="l2"><label><input class="vh" type="radio" name="size" value="1"><span class="it">×1</span></label><label><input class="vh" type="radio" name="size" value="2" checked><span class="it">×2</span></label><label><input class="vh" type="radio" name="size" value="3"><span class="it">×3</span></label></div></div>
+      <div><div class="lab"><label for="quality">画質</label></div><div class="dent fader" data-unit="%"><input type="range" id="quality" min="10" max="100" step="5" value="80"></div></div>
+      <label class="sw between" style="--chip: #dd88ff">背景を透明<input class="vh" type="checkbox" role="switch" id="clear"><span class="dent chan"><i></i></span></label>
+      <div class="main"><button type="button" class="dent key pill" id="cancel">キャンセル</button><button class="dent key pill goal" id="export">エクスポート</button></div>
+    </div>
+  </form>
+</div></section>
+
+<section><div class="board pad">
+  <h2>しくみ</h2>
+  <p class="lead">くぼみは、底の色をほとんど変えず、縁の影で表します。真上から均一に光が当たる想定で、影は全方向に均等に広がります。</p>
+  <ol class="steps">
+    <li><i class="s2"></i><b>底</b><span class="say">面とほぼ同じ白にします。</span></li>
+    <li><i class="s3"></i><b>縁</b><span class="say">最も暗い部分です。線は使わず、すぐに薄くします。1つの部品に付ける縁は1つだけです。</span></li>
+    <li><i class="dent"></i><b>周囲の淡い影</b><span class="say">辺も角も同じ幅で、中央に向かって薄くなります。広いほど深く見えます。</span></li>
+    <li><i class="dent"><span class="tile"></span></i><b>白いチップ</b><span class="say">選択中の項目や、動かせる部品です。周囲の淡い影だけで示し、線では囲みません。</span></li>
+    <li><i class="dent key goal"></i><b>色のチップ</b><span class="say">主要なボタン、オンの状態、選択した量に使います。くぼみ全体に隙間なく塗ります。</span></li>
+  </ol>
+  <h3 class="sub">磁石の動き</h3>
+  <ul class="moves">
+    <li><b>引っ張る</b><span class="say">押している間、チップは移動先へ8 pxまで近づきます。ドラッグしたときは、指の動きの半分以下しか動きません。</span></li>
+    <li><b>吸い付く</b><span class="say">近づくほど速くなります。時間は距離によって変わり、128〜256 msです。跳ね返らずに止まります。</span></li>
+    <li><b>スワイプ</b><span class="say">指を離した後も慣性で動き続け、減速すると近い位置に吸い付きます。</span></li>
+    <li><b>一緒に変わる</b><span class="say">色、文字の濃さ、アイコンは、チップの位置に合わせて変わります。途中で移動先を変えても、止まらずに続きます。</span></li>
+    <li><b>長押し</b><span class="say">1秒で円が閉じると実行します。途中で離すと円が戻り、何も実行しません。スマホでは、実行したときだけ短く振動します。</span></li>
+    <li><b>動きを減らす</b><span class="say">上の帯のボタンか、OSの設定で動きを減らせます。位置と大きさは変わらず、色だけが変わります。</span></li>
+  </ul>
+  <h3 class="sub">使っている色</h3>
+  <p class="say">標準の配色では、緑1色と、成功・失敗の色だけを使います。ほかの色は「色分け」を選んだときに使います。色の値は、押すとコピーできます。</p>
+  <div id="toneSpot"></div>
+  <ul class="pal" id="pal"></ul>
+  <h3 class="sub">使い方</h3>
+<div class="code" id="code"><pre role="region" aria-label="使い方のコード"><code>&lt;link rel="stylesheet" href="plastic-ui.css"&gt;
+&lt;script src="plastic-ui.js"&gt;&lt;/script&gt;
+
+&lt;!-- 主要なボタン。画面に1つだけ --&gt;
+&lt;button class="dent key pill goal" id="add"&gt;追加&lt;/button&gt;
+
+&lt;!-- 保存は長押し --&gt;
+&lt;div class="hold" id="keep"&gt;
+  &lt;button class="dent key" aria-label="保存"&gt;&lt;svg&gt;…&lt;/svg&gt;&lt;/button&gt;
+&lt;/div&gt;
+
+&lt;!-- 1つ選ぶ --&gt;
+&lt;div class="dent groove" role="radiogroup" aria-label="期間"&gt;
+  &lt;label&gt;&lt;input class="vh" type="radio" name="span" checked&gt;&lt;span class="it"&gt;週&lt;/span&gt;&lt;/label&gt;
+  &lt;label&gt;&lt;input class="vh" type="radio" name="span"&gt;&lt;span class="it"&gt;月&lt;/span&gt;&lt;/label&gt;
+&lt;/div&gt;
+
+&lt;script&gt;
+  const UI = PlasticUI;
+  UI.init();
+  add.onclick = () =&gt; UI.done(add, "追加しました");
+  UI.hold(keep, { done: () =&gt; UI.notice.show({ words: "保存しました", kind: "good" }) });
+&lt;/script&gt;</code></pre></div>
+</div></section>
+</main>
+<button type="button" class="dent key sq round totop" id="toTop" aria-label="一番上へ" data-icon="top"></button>
+<script src="plastic-ui.js"></script>
+<script src="plastic-ops.js"></script>
+<script src="plastic-tools.js"></script>
+<script src="sample/art.js"></script>
+<script src="sample/parts.js"></script>
+<script src="sample/ops.js"></script>
+<script src="sample/tools.js"></script>
+<script src="sample/nav.js"></script>
+</body>
+</html>

@@ -1,0 +1,1141 @@
+{
+  "$comment": "scripts/build.mjs で生成する。直接編集しない",
+  "pairs": [
+    {
+      "name": "Enamel light: text/strong / bg/inset",
+      "fg": "#2c292a",
+      "bg": "#edeaeb",
+      "use": "text",
+      "min": 4.6
+    },
+    {
+      "name": "Enamel light: text/primary / bg/inset",
+      "fg": "#474445",
+      "bg": "#edeaeb",
+      "use": "text",
+      "min": 4.6
+    },
+    {
+      "name": "Enamel light: text/secondary / bg/inset",
+      "fg": "#595757",
+      "bg": "#edeaeb",
+      "use": "text",
+      "min": 4.6
+    },
+    {
+      "name": "Enamel light: text/muted / bg/inset",
+      "fg": "#6b6869",
+      "bg": "#edeaeb",
+      "use": "text",
+      "min": 4.6
+    },
+    {
+      "name": "Enamel light: text/link / bg/inset",
+      "fg": "#b14164",
+      "bg": "#edeaeb",
+      "use": "text",
+      "min": 4.6
+    },
+    {
+      "name": "Enamel light: code/1 / bg/inset",
+      "fg": "#b14164",
+      "bg": "#edeaeb",
+      "use": "text",
+      "min": 4.6
+    },
+    {
+      "name": "Enamel light: code/2 / bg/inset",
+      "fg": "#7d6700",
+      "bg": "#edeaeb",
+      "use": "text",
+      "min": 4.6
+    },
+    {
+      "name": "Enamel light: code/3 / bg/inset",
+      "fg": "#00766c",
+      "bg": "#edeaeb",
+      "use": "text",
+      "min": 4.6
+    },
+    {
+      "name": "Enamel light: code/4 / bg/inset",
+      "fg": "#5360c0",
+      "bg": "#edeaeb",
+      "use": "text",
+      "min": 4.6
+    },
+    {
+      "name": "Enamel light: text/secondary / bg/selected",
+      "fg": "#595757",
+      "bg": "#fae0e7",
+      "use": "text",
+      "min": 4.6
+    },
+    {
+      "name": "Enamel light: text/on-accent / accent/primary",
+      "fg": "#1f191b",
+      "bg": "#f982a2",
+      "use": "text",
+      "min": 4.6
+    },
+    {
+      "name": "Enamel light: inverse/fg / inverse/bg",
+      "fg": "#faf7f8",
+      "bg": "#2c292a",
+      "use": "text",
+      "min": 4.6
+    },
+    {
+      "name": "Enamel light: focus / bg/inset",
+      "fg": "#d46182",
+      "bg": "#edeaeb",
+      "use": "ui"
+    },
+    {
+      "name": "Enamel light: status/on-success / status/success",
+      "fg": "#1f191b",
+      "bg": "#68b633",
+      "use": "text",
+      "min": 4.6
+    },
+    {
+      "name": "Enamel light: status/on-danger / status/danger",
+      "fg": "#1f191b",
+      "bg": "#f96c4b",
+      "use": "text",
+      "min": 4.6
+    },
+    {
+      "name": "Enamel light: display/fg / display/bg",
+      "fg": "#5cf3e1",
+      "bg": "#16433d",
+      "use": "text",
+      "min": 4.6
+    },
+    {
+      "name": "Enamel light: chart/1-on / chart/1",
+      "fg": "#1f191b",
+      "bg": "#f982a2",
+      "use": "text",
+      "min": 4.6
+    },
+    {
+      "name": "Enamel light: chart/2-on / chart/2",
+      "fg": "#1f191b",
+      "bg": "#f78e51",
+      "use": "text",
+      "min": 4.6
+    },
+    {
+      "name": "Enamel light: chart/3-on / chart/3",
+      "fg": "#1f191b",
+      "bg": "#ccab1a",
+      "use": "text",
+      "min": 4.6
+    },
+    {
+      "name": "Enamel light: chart/4-on / chart/4",
+      "fg": "#1f191b",
+      "bg": "#79c365",
+      "use": "text",
+      "min": 4.6
+    },
+    {
+      "name": "Enamel light: chart/5-on / chart/5",
+      "fg": "#1f191b",
+      "bg": "#00c8b7",
+      "use": "text",
+      "min": 4.6
+    },
+    {
+      "name": "Enamel light: chart/6-on / chart/6",
+      "fg": "#1f191b",
+      "bg": "#00bdf7",
+      "use": "text",
+      "min": 4.6
+    },
+    {
+      "name": "Enamel light: chart/7-on / chart/7",
+      "fg": "#1f191b",
+      "bg": "#94a6ff",
+      "use": "text",
+      "min": 4.6
+    },
+    {
+      "name": "Enamel light: chart/8-on / chart/8",
+      "fg": "#1f191b",
+      "bg": "#d58de8",
+      "use": "text",
+      "min": 4.6
+    },
+    {
+      "name": "Enamel dark: text/strong / bg/surface",
+      "fg": "#eef3f9",
+      "bg": "#2c2f34",
+      "use": "text",
+      "min": 4.6
+    },
+    {
+      "name": "Enamel dark: text/primary / bg/surface",
+      "fg": "#c4c8cf",
+      "bg": "#2c2f34",
+      "use": "text",
+      "min": 4.6
+    },
+    {
+      "name": "Enamel dark: text/secondary / bg/surface",
+      "fg": "#aaaeb4",
+      "bg": "#2c2f34",
+      "use": "text",
+      "min": 4.6
+    },
+    {
+      "name": "Enamel dark: text/muted / bg/surface",
+      "fg": "#94989e",
+      "bg": "#2c2f34",
+      "use": "text",
+      "min": 4.6
+    },
+    {
+      "name": "Enamel dark: text/link / bg/surface",
+      "fg": "#f982a2",
+      "bg": "#2c2f34",
+      "use": "text",
+      "min": 4.6
+    },
+    {
+      "name": "Enamel dark: code/1 / bg/inset",
+      "fg": "#f982a2",
+      "bg": "#191c20",
+      "use": "text",
+      "min": 4.6
+    },
+    {
+      "name": "Enamel dark: code/2 / bg/inset",
+      "fg": "#ccab1a",
+      "bg": "#191c20",
+      "use": "text",
+      "min": 4.6
+    },
+    {
+      "name": "Enamel dark: code/3 / bg/inset",
+      "fg": "#00c8b7",
+      "bg": "#191c20",
+      "use": "text",
+      "min": 4.6
+    },
+    {
+      "name": "Enamel dark: code/4 / bg/inset",
+      "fg": "#94a6ff",
+      "bg": "#191c20",
+      "use": "text",
+      "min": 4.6
+    },
+    {
+      "name": "Enamel dark: text/secondary / bg/selected",
+      "fg": "#aaaeb4",
+      "bg": "#4d3842",
+      "use": "text",
+      "min": 4.6
+    },
+    {
+      "name": "Enamel dark: text/on-accent / accent/primary",
+      "fg": "#181b1f",
+      "bg": "#f982a2",
+      "use": "text",
+      "min": 4.6
+    },
+    {
+      "name": "Enamel dark: inverse/fg / inverse/bg",
+      "fg": "#eef3f9",
+      "bg": "#36393e",
+      "use": "text",
+      "min": 4.6
+    },
+    {
+      "name": "Enamel dark: focus / bg/surface",
+      "fg": "#f982a2",
+      "bg": "#2c2f34",
+      "use": "ui"
+    },
+    {
+      "name": "Clay light: text/strong / bg/inset",
+      "fg": "#211e18",
+      "bg": "#dedbd2",
+      "use": "text",
+      "min": 4.6
+    },
+    {
+      "name": "Clay light: text/primary / bg/inset",
+      "fg": "#3e3b34",
+      "bg": "#dedbd2",
+      "use": "text",
+      "min": 4.6
+    },
+    {
+      "name": "Clay light: text/secondary / bg/inset",
+      "fg": "#504e47",
+      "bg": "#dedbd2",
+      "use": "text",
+      "min": 4.6
+    },
+    {
+      "name": "Clay light: text/muted / bg/inset",
+      "fg": "#625f58",
+      "bg": "#dedbd2",
+      "use": "text",
+      "min": 4.6
+    },
+    {
+      "name": "Clay light: text/link / bg/inset",
+      "fg": "#924b3c",
+      "bg": "#dedbd2",
+      "use": "text",
+      "min": 4.6
+    },
+    {
+      "name": "Clay light: code/1 / bg/inset",
+      "fg": "#924b3c",
+      "bg": "#dedbd2",
+      "use": "text",
+      "min": 4.6
+    },
+    {
+      "name": "Clay light: code/2 / bg/inset",
+      "fg": "#54661d",
+      "bg": "#dedbd2",
+      "use": "text",
+      "min": 4.6
+    },
+    {
+      "name": "Clay light: code/3 / bg/inset",
+      "fg": "#006979",
+      "bg": "#dedbd2",
+      "use": "text",
+      "min": 4.6
+    },
+    {
+      "name": "Clay light: code/4 / bg/inset",
+      "fg": "#6d5391",
+      "bg": "#dedbd2",
+      "use": "text",
+      "min": 4.6
+    },
+    {
+      "name": "Clay light: text/secondary / bg/selected",
+      "fg": "#504e47",
+      "bg": "#e2d4ca",
+      "use": "text",
+      "min": 4.6
+    },
+    {
+      "name": "Clay light: text/on-accent / accent/primary",
+      "fg": "#1c1a15",
+      "bg": "#bc8478",
+      "use": "text",
+      "min": 4.6
+    },
+    {
+      "name": "Clay light: inverse/fg / inverse/bg",
+      "fg": "#ebe8df",
+      "bg": "#211e18",
+      "use": "text",
+      "min": 4.6
+    },
+    {
+      "name": "Clay light: focus / bg/inset",
+      "fg": "#a56f63",
+      "bg": "#dedbd2",
+      "use": "ui"
+    },
+    {
+      "name": "Clay light: status/on-success / status/success",
+      "fg": "#1c1a15",
+      "bg": "#5fb73d",
+      "use": "text",
+      "min": 4.6
+    },
+    {
+      "name": "Clay light: status/on-danger / status/danger",
+      "fg": "#1c1a15",
+      "bg": "#f76687",
+      "use": "text",
+      "min": 4.6
+    },
+    {
+      "name": "Clay light: display/fg / display/bg",
+      "fg": "#80eaff",
+      "bg": "#15414a",
+      "use": "text",
+      "min": 4.6
+    },
+    {
+      "name": "Clay light: chart/1-on / chart/1",
+      "fg": "#1c1a15",
+      "bg": "#ca7c6c",
+      "use": "text",
+      "min": 4.6
+    },
+    {
+      "name": "Clay light: chart/2-on / chart/2",
+      "fg": "#1c1a15",
+      "bg": "#b68c48",
+      "use": "text",
+      "min": 4.6
+    },
+    {
+      "name": "Clay light: chart/3-on / chart/3",
+      "fg": "#1c1a15",
+      "bg": "#899e56",
+      "use": "text",
+      "min": 4.6
+    },
+    {
+      "name": "Clay light: chart/4-on / chart/4",
+      "fg": "#1c1a15",
+      "bg": "#4da888",
+      "use": "text",
+      "min": 4.6
+    },
+    {
+      "name": "Clay light: chart/5-on / chart/5",
+      "fg": "#1c1a15",
+      "bg": "#37a4b8",
+      "use": "text",
+      "min": 4.6
+    },
+    {
+      "name": "Clay light: chart/6-on / chart/6",
+      "fg": "#1c1a15",
+      "bg": "#6c96d1",
+      "use": "text",
+      "min": 4.6
+    },
+    {
+      "name": "Clay light: chart/7-on / chart/7",
+      "fg": "#1c1a15",
+      "bg": "#a085c7",
+      "use": "text",
+      "min": 4.6
+    },
+    {
+      "name": "Clay light: chart/8-on / chart/8",
+      "fg": "#1c1a15",
+      "bg": "#c17a9f",
+      "use": "text",
+      "min": 4.6
+    },
+    {
+      "name": "Clay dark: text/strong / bg/surface",
+      "fg": "#fcf8f2",
+      "bg": "#35322e",
+      "use": "text",
+      "min": 4.6
+    },
+    {
+      "name": "Clay dark: text/primary / bg/surface",
+      "fg": "#d0cdc7",
+      "bg": "#35322e",
+      "use": "text",
+      "min": 4.6
+    },
+    {
+      "name": "Clay dark: text/secondary / bg/surface",
+      "fg": "#b5b2ac",
+      "bg": "#35322e",
+      "use": "text",
+      "min": 4.6
+    },
+    {
+      "name": "Clay dark: text/muted / bg/surface",
+      "fg": "#9e9b96",
+      "bg": "#35322e",
+      "use": "text",
+      "min": 4.6
+    },
+    {
+      "name": "Clay dark: text/link / bg/surface",
+      "fg": "#d68777",
+      "bg": "#35322e",
+      "use": "text",
+      "min": 4.6
+    },
+    {
+      "name": "Clay dark: code/1 / bg/inset",
+      "fg": "#d68777",
+      "bg": "#211e1b",
+      "use": "text",
+      "min": 4.6
+    },
+    {
+      "name": "Clay dark: code/2 / bg/inset",
+      "fg": "#8ea45c",
+      "bg": "#211e1b",
+      "use": "text",
+      "min": 4.6
+    },
+    {
+      "name": "Clay dark: code/3 / bg/inset",
+      "fg": "#3da9bd",
+      "bg": "#211e1b",
+      "use": "text",
+      "min": 4.6
+    },
+    {
+      "name": "Clay dark: code/4 / bg/inset",
+      "fg": "#ab8fd2",
+      "bg": "#211e1b",
+      "use": "text",
+      "min": 4.6
+    },
+    {
+      "name": "Clay dark: text/secondary / bg/selected",
+      "fg": "#b5b2ac",
+      "bg": "#483a35",
+      "use": "text",
+      "min": 4.6
+    },
+    {
+      "name": "Clay dark: text/on-accent / accent/primary",
+      "fg": "#1d1a16",
+      "bg": "#bc8478",
+      "use": "text",
+      "min": 4.6
+    },
+    {
+      "name": "Clay dark: inverse/fg / inverse/bg",
+      "fg": "#fcf8f2",
+      "bg": "#3f3c38",
+      "use": "text",
+      "min": 4.6
+    },
+    {
+      "name": "Clay dark: focus / bg/surface",
+      "fg": "#bc8478",
+      "bg": "#35322e",
+      "use": "ui"
+    },
+    {
+      "name": "Graphite light: text/strong / bg/inset",
+      "fg": "#242321",
+      "bg": "#e2e2df",
+      "use": "text",
+      "min": 4.6
+    },
+    {
+      "name": "Graphite light: text/primary / bg/inset",
+      "fg": "#40403e",
+      "bg": "#e2e2df",
+      "use": "text",
+      "min": 4.6
+    },
+    {
+      "name": "Graphite light: text/secondary / bg/inset",
+      "fg": "#535250",
+      "bg": "#e2e2df",
+      "use": "text",
+      "min": 4.6
+    },
+    {
+      "name": "Graphite light: text/muted / bg/inset",
+      "fg": "#646361",
+      "bg": "#e2e2df",
+      "use": "text",
+      "min": 4.6
+    },
+    {
+      "name": "Graphite light: text/link / bg/inset",
+      "fg": "#145dce",
+      "bg": "#e2e2df",
+      "use": "text",
+      "min": 4.6
+    },
+    {
+      "name": "Graphite light: code/1 / bg/inset",
+      "fg": "#145dce",
+      "bg": "#e2e2df",
+      "use": "text",
+      "min": 4.6
+    },
+    {
+      "name": "Graphite light: code/2 / bg/inset",
+      "fg": "#b3297a",
+      "bg": "#e2e2df",
+      "use": "text",
+      "min": 4.6
+    },
+    {
+      "name": "Graphite light: code/3 / bg/inset",
+      "fg": "#845c00",
+      "bg": "#e2e2df",
+      "use": "text",
+      "min": 4.6
+    },
+    {
+      "name": "Graphite light: code/4 / bg/inset",
+      "fg": "#007157",
+      "bg": "#e2e2df",
+      "use": "text",
+      "min": 4.6
+    },
+    {
+      "name": "Graphite light: text/secondary / bg/selected",
+      "fg": "#535250",
+      "bg": "#cbd9ee",
+      "use": "text",
+      "min": 4.6
+    },
+    {
+      "name": "Graphite light: text/on-accent / accent/primary",
+      "fg": "#1b1b16",
+      "bg": "#3b82f6",
+      "use": "text",
+      "min": 4.6
+    },
+    {
+      "name": "Graphite light: inverse/fg / inverse/bg",
+      "fg": "#efefec",
+      "bg": "#242321",
+      "use": "text",
+      "min": 4.6
+    },
+    {
+      "name": "Graphite light: focus / bg/inset",
+      "fg": "#377df1",
+      "bg": "#e2e2df",
+      "use": "ui"
+    },
+    {
+      "name": "Graphite light: status/on-success / status/success",
+      "fg": "#1b1b16",
+      "bg": "#00bb7e",
+      "use": "text",
+      "min": 4.6
+    },
+    {
+      "name": "Graphite light: status/on-danger / status/danger",
+      "fg": "#1b1b16",
+      "bg": "#f9667f",
+      "use": "text",
+      "min": 4.6
+    },
+    {
+      "name": "Graphite light: display/fg / display/bg",
+      "fg": "#ffcf7e",
+      "bg": "#48371a",
+      "use": "text",
+      "min": 4.6
+    },
+    {
+      "name": "Graphite light: chart/1-on / chart/1",
+      "fg": "#1b1b16",
+      "bg": "#3b82f6",
+      "use": "text",
+      "min": 4.6
+    },
+    {
+      "name": "Graphite light: chart/2-on / chart/2",
+      "fg": "#171611",
+      "bg": "#a262e0",
+      "use": "text",
+      "min": 4.6
+    },
+    {
+      "name": "Graphite light: chart/3-on / chart/3",
+      "fg": "#151510",
+      "bg": "#d54b97",
+      "use": "text",
+      "min": 4.6
+    },
+    {
+      "name": "Graphite light: chart/4-on / chart/4",
+      "fg": "#171611",
+      "bg": "#e14f2b",
+      "use": "text",
+      "min": 4.6
+    },
+    {
+      "name": "Graphite light: chart/5-on / chart/5",
+      "fg": "#1b1b16",
+      "bg": "#b07c00",
+      "use": "text",
+      "min": 4.6
+    },
+    {
+      "name": "Graphite light: chart/6-on / chart/6",
+      "fg": "#1b1b16",
+      "bg": "#729600",
+      "use": "text",
+      "min": 4.6
+    },
+    {
+      "name": "Graphite light: chart/7-on / chart/7",
+      "fg": "#1b1b16",
+      "bg": "#009e7b",
+      "use": "text",
+      "min": 4.6
+    },
+    {
+      "name": "Graphite light: chart/8-on / chart/8",
+      "fg": "#1b1b16",
+      "bg": "#0097b0",
+      "use": "text",
+      "min": 4.6
+    },
+    {
+      "name": "Graphite dark: text/strong / bg/surface",
+      "fg": "#e8eaee",
+      "bg": "#28292c",
+      "use": "text",
+      "min": 4.6
+    },
+    {
+      "name": "Graphite dark: text/primary / bg/surface",
+      "fg": "#bfc0c4",
+      "bg": "#28292c",
+      "use": "text",
+      "min": 4.6
+    },
+    {
+      "name": "Graphite dark: text/secondary / bg/surface",
+      "fg": "#a5a7aa",
+      "bg": "#28292c",
+      "use": "text",
+      "min": 4.6
+    },
+    {
+      "name": "Graphite dark: text/muted / bg/surface",
+      "fg": "#8f9194",
+      "bg": "#28292c",
+      "use": "text",
+      "min": 4.6
+    },
+    {
+      "name": "Graphite dark: text/link / bg/surface",
+      "fg": "#4a8fff",
+      "bg": "#28292c",
+      "use": "text",
+      "min": 4.6
+    },
+    {
+      "name": "Graphite dark: code/1 / bg/inset",
+      "fg": "#4a8fff",
+      "bg": "#151619",
+      "use": "text",
+      "min": 4.6
+    },
+    {
+      "name": "Graphite dark: code/2 / bg/inset",
+      "fg": "#e95fa9",
+      "bg": "#151619",
+      "use": "text",
+      "min": 4.6
+    },
+    {
+      "name": "Graphite dark: code/3 / bg/inset",
+      "fg": "#be8700",
+      "bg": "#151619",
+      "use": "text",
+      "min": 4.6
+    },
+    {
+      "name": "Graphite dark: code/4 / bg/inset",
+      "fg": "#00a580",
+      "bg": "#151619",
+      "use": "text",
+      "min": 4.6
+    },
+    {
+      "name": "Graphite dark: text/secondary / bg/selected",
+      "fg": "#a5a7aa",
+      "bg": "#24334c",
+      "use": "text",
+      "min": 4.6
+    },
+    {
+      "name": "Graphite dark: text/on-accent / accent/primary",
+      "fg": "#191a1f",
+      "bg": "#3b82f6",
+      "use": "text",
+      "min": 4.6
+    },
+    {
+      "name": "Graphite dark: inverse/fg / inverse/bg",
+      "fg": "#e8eaee",
+      "bg": "#313336",
+      "use": "text",
+      "min": 4.6
+    },
+    {
+      "name": "Graphite dark: focus / bg/surface",
+      "fg": "#3b82f6",
+      "bg": "#28292c",
+      "use": "ui"
+    },
+    {
+      "name": "Vinyl light: text/strong / bg/inset",
+      "fg": "#2a2929",
+      "bg": "#ebeae9",
+      "use": "text",
+      "min": 4.6
+    },
+    {
+      "name": "Vinyl light: text/primary / bg/inset",
+      "fg": "#454444",
+      "bg": "#ebeae9",
+      "use": "text",
+      "min": 4.6
+    },
+    {
+      "name": "Vinyl light: text/secondary / bg/inset",
+      "fg": "#585756",
+      "bg": "#ebeae9",
+      "use": "text",
+      "min": 4.6
+    },
+    {
+      "name": "Vinyl light: text/muted / bg/inset",
+      "fg": "#696868",
+      "bg": "#ebeae9",
+      "use": "text",
+      "min": 4.6
+    },
+    {
+      "name": "Vinyl light: text/link / bg/inset",
+      "fg": "#d0004c",
+      "bg": "#ebeae9",
+      "use": "text",
+      "min": 4.6
+    },
+    {
+      "name": "Vinyl light: code/1 / bg/inset",
+      "fg": "#d0004c",
+      "bg": "#ebeae9",
+      "use": "text",
+      "min": 4.6
+    },
+    {
+      "name": "Vinyl light: code/2 / bg/inset",
+      "fg": "#746900",
+      "bg": "#ebeae9",
+      "use": "text",
+      "min": 4.6
+    },
+    {
+      "name": "Vinyl light: code/3 / bg/inset",
+      "fg": "#007573",
+      "bg": "#ebeae9",
+      "use": "text",
+      "min": 4.6
+    },
+    {
+      "name": "Vinyl light: code/4 / bg/inset",
+      "fg": "#644ced",
+      "bg": "#ebeae9",
+      "use": "text",
+      "min": 4.6
+    },
+    {
+      "name": "Vinyl light: text/secondary / bg/selected",
+      "fg": "#585756",
+      "bg": "#f8d0d9",
+      "use": "text",
+      "min": 4.6
+    },
+    {
+      "name": "Vinyl light: text/on-accent / accent/primary",
+      "fg": "#1e1a16",
+      "bg": "#f83366",
+      "use": "text",
+      "min": 4.6
+    },
+    {
+      "name": "Vinyl light: inverse/fg / inverse/bg",
+      "fg": "#f8f7f6",
+      "bg": "#2a2929",
+      "use": "text",
+      "min": 4.6
+    },
+    {
+      "name": "Vinyl light: focus / bg/inset",
+      "fg": "#f83366",
+      "bg": "#ebeae9",
+      "use": "ui"
+    },
+    {
+      "name": "Vinyl light: status/on-success / status/success",
+      "fg": "#1e1a16",
+      "bg": "#65b636",
+      "use": "text",
+      "min": 4.6
+    },
+    {
+      "name": "Vinyl light: status/on-danger / status/danger",
+      "fg": "#1e1a16",
+      "bg": "#f86e40",
+      "use": "text",
+      "min": 4.6
+    },
+    {
+      "name": "Vinyl light: display/fg / display/bg",
+      "fg": "#54f2ee",
+      "bg": "#144341",
+      "use": "text",
+      "min": 4.6
+    },
+    {
+      "name": "Vinyl light: chart/1-on / chart/1",
+      "fg": "#1e1a16",
+      "bg": "#f83366",
+      "use": "text",
+      "min": 4.6
+    },
+    {
+      "name": "Vinyl light: chart/2-on / chart/2",
+      "fg": "#1e1a16",
+      "bg": "#d17000",
+      "use": "text",
+      "min": 4.6
+    },
+    {
+      "name": "Vinyl light: chart/3-on / chart/3",
+      "fg": "#1e1a16",
+      "bg": "#9e9000",
+      "use": "text",
+      "min": 4.6
+    },
+    {
+      "name": "Vinyl light: chart/4-on / chart/4",
+      "fg": "#1e1a16",
+      "bg": "#00aa41",
+      "use": "text",
+      "min": 4.6
+    },
+    {
+      "name": "Vinyl light: chart/5-on / chart/5",
+      "fg": "#1e1a16",
+      "bg": "#00a29f",
+      "use": "text",
+      "min": 4.6
+    },
+    {
+      "name": "Vinyl light: chart/6-on / chart/6",
+      "fg": "#1e1a16",
+      "bg": "#0098d9",
+      "use": "text",
+      "min": 4.6
+    },
+    {
+      "name": "Vinyl light: chart/7-on / chart/7",
+      "fg": "#1e1a16",
+      "bg": "#8076ff",
+      "use": "text",
+      "min": 4.6
+    },
+    {
+      "name": "Vinyl light: chart/8-on / chart/8",
+      "fg": "#1e1a16",
+      "bg": "#d24ad3",
+      "use": "text",
+      "min": 4.6
+    },
+    {
+      "name": "Vinyl dark: text/strong / bg/surface",
+      "fg": "#d8dfec",
+      "bg": "#1c212e",
+      "use": "text",
+      "min": 4.6
+    },
+    {
+      "name": "Vinyl dark: text/primary / bg/surface",
+      "fg": "#b2b7c5",
+      "bg": "#1c212e",
+      "use": "text",
+      "min": 4.6
+    },
+    {
+      "name": "Vinyl dark: text/secondary / bg/surface",
+      "fg": "#999fab",
+      "bg": "#1c212e",
+      "use": "text",
+      "min": 4.6
+    },
+    {
+      "name": "Vinyl dark: text/muted / bg/surface",
+      "fg": "#848a96",
+      "bg": "#1c212e",
+      "use": "text",
+      "min": 4.6
+    },
+    {
+      "name": "Vinyl dark: text/link / bg/surface",
+      "fg": "#fe3a6a",
+      "bg": "#1c212e",
+      "use": "text",
+      "min": 4.6
+    },
+    {
+      "name": "Vinyl dark: code/1 / bg/inset",
+      "fg": "#fe3a6a",
+      "bg": "#0a0f1a",
+      "use": "text",
+      "min": 4.6
+    },
+    {
+      "name": "Vinyl dark: code/2 / bg/inset",
+      "fg": "#9e9000",
+      "bg": "#0a0f1a",
+      "use": "text",
+      "min": 4.6
+    },
+    {
+      "name": "Vinyl dark: code/3 / bg/inset",
+      "fg": "#00a29f",
+      "bg": "#0a0f1a",
+      "use": "text",
+      "min": 4.6
+    },
+    {
+      "name": "Vinyl dark: code/4 / bg/inset",
+      "fg": "#8177ff",
+      "bg": "#0a0f1a",
+      "use": "text",
+      "min": 4.6
+    },
+    {
+      "name": "Vinyl dark: text/secondary / bg/selected",
+      "fg": "#999fab",
+      "bg": "#411d31",
+      "use": "text",
+      "min": 4.6
+    },
+    {
+      "name": "Vinyl dark: text/on-accent / accent/primary",
+      "fg": "#181b1f",
+      "bg": "#f83366",
+      "use": "text",
+      "min": 4.6
+    },
+    {
+      "name": "Vinyl dark: inverse/fg / inverse/bg",
+      "fg": "#d8dfec",
+      "bg": "#262b38",
+      "use": "text",
+      "min": 4.6
+    },
+    {
+      "name": "Vinyl dark: focus / bg/surface",
+      "fg": "#f83366",
+      "bg": "#1c212e",
+      "use": "ui"
+    },
+    {
+      "name": "Proto light: ink / face",
+      "fg": "#383436",
+      "bg": "#f9f7f9",
+      "use": "text"
+    },
+    {
+      "name": "Proto light: ink / well",
+      "fg": "#383436",
+      "bg": "#f0edf0",
+      "use": "text"
+    },
+    {
+      "name": "Proto light: print / face",
+      "fg": "#6a6264",
+      "bg": "#f9f7f9",
+      "use": "text"
+    },
+    {
+      "name": "Proto light: print / well",
+      "fg": "#6a6264",
+      "bg": "#f0edf0",
+      "use": "text"
+    },
+    {
+      "name": "Proto light: link / face",
+      "fg": "#00775a",
+      "bg": "#f9f7f9",
+      "use": "text"
+    },
+    {
+      "name": "Proto light: on-state / good",
+      "fg": "#1d191d",
+      "bg": "#5bb840",
+      "use": "text"
+    },
+    {
+      "name": "Proto light: on-state / bad",
+      "fg": "#1d191d",
+      "bg": "#f86f3e",
+      "use": "text"
+    },
+    {
+      "name": "Proto light: on-chip / one",
+      "fg": "#242024",
+      "bg": "#49e0b2",
+      "use": "text"
+    },
+    {
+      "name": "Proto light: focus / face",
+      "fg": "#009975",
+      "bg": "#f9f7f9",
+      "use": "ui"
+    },
+    {
+      "name": "Proto dark: ink / face",
+      "fg": "#eceaec",
+      "bg": "#393c43",
+      "use": "text"
+    },
+    {
+      "name": "Proto dark: ink / well",
+      "fg": "#eceaec",
+      "bg": "#32353b",
+      "use": "text"
+    },
+    {
+      "name": "Proto dark: print / face",
+      "fg": "#bdb9bc",
+      "bg": "#393c43",
+      "use": "text"
+    },
+    {
+      "name": "Proto dark: print / well",
+      "fg": "#bdb9bc",
+      "bg": "#32353b",
+      "use": "text"
+    },
+    {
+      "name": "Proto dark: link / face",
+      "fg": "#49e0b2",
+      "bg": "#393c43",
+      "use": "text"
+    },
+    {
+      "name": "Proto dark: on-state / good",
+      "fg": "#181b1f",
+      "bg": "#5bb840",
+      "use": "text"
+    },
+    {
+      "name": "Proto dark: on-state / bad",
+      "fg": "#181b1f",
+      "bg": "#f86f3e",
+      "use": "text"
+    },
+    {
+      "name": "Proto dark: on-chip / one",
+      "fg": "#242024",
+      "bg": "#49e0b2",
+      "use": "text"
+    },
+    {
+      "name": "Proto dark: focus / face",
+      "fg": "#49e0b2",
+      "bg": "#393c43",
+      "use": "ui"
+    }
+  ]
+}

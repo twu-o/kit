@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Color｜差し色と地の色から計算した配色</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+/* 文字・余白・くぼみの計算式は ../docs/foundations.md。u = 8px、大きさ = 行の高さ ÷ 1.8 */
+:root{color-scheme:light;--u:.5rem;--page:#faf7f8;--ink:#383838;--sub:#6b6869;--line:#dfddde}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--page);color:var(--ink);font:500 calc(3*var(--u)/1.8)/calc(3*var(--u)) "Noto Sans JP","Hiragino Sans",sans-serif;line-break:strict;text-autospace:normal}
+h1,h2,h3,p,ul,dl,dd{margin:0}ul{padding:0;list-style:none}
+main{display:grid;gap:calc(6*var(--u));max-width:1280px;margin-inline:auto;padding:calc(6*var(--u)) calc(4*var(--u))}
+h1{font-size:calc(6*var(--u)/1.8);line-height:calc(6*var(--u));font-weight:700}
+h2{font-size:calc(5*var(--u)/1.8);line-height:calc(5*var(--u));font-weight:700}
+h3{font-size:inherit;font-weight:700}
+.lead{max-width:640px;margin-top:var(--u);text-align:justify}
+.sub{color:var(--sub)}
+.theme{display:grid;gap:calc(2*var(--u))}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:calc(2*var(--u))}
+@media (max-width:1023px){.pair{grid-template-columns:1fr}}
+@media (max-width:511px){main{padding:calc(4*var(--u)) calc(2*var(--u))}body{font-size:calc(4*var(--u)/1.8);line-height:calc(4*var(--u))}}
+/* テーマごとのカード。色はすべて、差し色と地の色から計算した変数 */
+.card{display:grid;gap:calc(3*var(--u));align-content:start;padding:calc(3*var(--u));border-radius:12px;background:var(--canvas);color:var(--c-ink)}
+.row{display:flex;flex-wrap:wrap;gap:var(--u) calc(2*var(--u));align-items:center}
+.face{display:grid;gap:calc(2*var(--u));padding:calc(2*var(--u));border-radius:12px;background:var(--surface)}
+.card .sub{color:var(--c-sub)}
+.card b{color:var(--strong);font-weight:700}
+.card mark{background:var(--select);color:inherit}
+.card a{color:var(--link);text-underline-offset:3px}
+button{min-height:calc(4*var(--u));padding:0 calc(2*var(--u));border:0;border-radius:8px;background:var(--inset);color:inherit;font:inherit;font-weight:700;box-shadow:inset 0 0 calc(6px*var(--p,0)) rgb(0 0 0/calc(.32*var(--p,0)));transition:box-shadow 128ms cubic-bezier(.16,1,.3,1)}
+@media (hover:hover){button:hover{--p:.5}}
+button:active{--p:1}
+button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.go{background:var(--accent);color:var(--on-accent)}.del{background:var(--bad);color:var(--on-bad)}
+.state{display:inline-flex;gap:var(--u);align-items:center}
+.state i{display:grid;flex:none;place-items:center;width:calc(3*var(--u));height:calc(3*var(--u));border-radius:50%;background:var(--good);color:var(--on-good)}
+.state .x{border-radius:4px;background:var(--bad);color:var(--on-bad)}
+.state svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.tags{display:flex;flex-wrap:wrap;gap:4px}
+.tags li{padding:0 var(--u);border-radius:6px;background:var(--k);color:var(--on-k);font-weight:700}
+pre{margin:0;padding:var(--u) calc(2*var(--u));overflow-x:auto;border-radius:8px;background:var(--inset);box-shadow:inset 0 0 3px rgb(0 0 0/.16);font:500 calc(3*var(--u)/1.8)/calc(3*var(--u)) ui-monospace,Consolas,monospace}
+.swatches{display:grid;grid-template-columns:repeat(auto-fill,minmax(56px,1fr));gap:var(--u)}
+.swatches i{display:block;height:calc(4*var(--u));border-radius:6px;background:var(--k);box-shadow:inset 0 0 0 1px rgb(128 128 128/.24)}
+.swatches span{display:block;color:var(--c-sub);white-space:nowrap}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>差し色と地の色から配色を計算する</h1>
+<p class="lead">テーマごとに指定するのは、差し色と、ライトモード・ダークモードの地の色だけです。文字・線・状態・分類の色は、すべて計算で求めています。</p>
+</header>
+<div id="list" style="display:contents"></div>
+</main>
+<script src="color.js"></script>
+<script>
+const check = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l5 5 9-11"/></svg>';
+const cross = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+const KINDS = ["絵", "音", "文", "表", "図", "動画", "数", "色"];
+const kebab = { ink: "c-ink", sub: "c-sub", onAccent: "on-accent", onGood: "on-good", onBad: "on-bad" };
+function card(theme, mode) {
+  const p = ThemeColor.make(theme, { mode });
+  const vars = Object.entries(p)
+    .filter(([, v]) => typeof v === "string")
+    .map(([k, v]) => `--${kebab[k] ?? k}:${v}`)
+    .join(";");
+  const swatch = (name, v) => `<li style="--k:${v}"><i></i><span>${name}</span><span>${v}</span></li>`;
+  const [a, b, c, d] = p.code;
+  return `<div class="card" style="${vars}"><div class="row"><h3>${mode === "dark" ? "ダーク" : "ライト"}</h3><span class="sub">文字${ThemeColor.contrast(p.ink, p.canvas).toFixed(1)} 補足${ThemeColor.contrast(p.sub, p.canvas).toFixed(1)} リンク${ThemeColor.contrast(p.link, p.canvas).toFixed(1)}</span></div>
+  <div class="face"><p><b>強調する文字</b>は濃くし、<a href="#">リンク</a>には差し色と下線を使います。<mark>選択した文字</mark>の背景は薄い差し色です。<span class="sub">補足の文字です。</span></p>
+  <div class="row"><button type="button" class="del">削除</button><button type="button">キャンセル</button><button type="button" class="go">保存</button></div>
+  <div class="row"><span class="state"><i>${check}</i>保存しました</span><span class="state"><i class="x">${cross}</i>保存できませんでした</span></div></div>
+  <ul class="tags">${p.kinds.map((v, i) => `<li style="--k:${v};--on-k:${p.onKinds[i]}">${KINDS[i]}</li>`).join("")}</ul>
+  <pre tabindex="0" aria-label="コードの色分け"><span style="color:${a}">const</span> <span style="color:${b}">size</span> = <span style="color:${c}">24</span>; <span style="color:${d}">"行の高さ"</span></pre>
+  <ul class="swatches">${[["差し色", p.accent], ["地", p.canvas], ["面", p.surface], ["くぼみ", p.inset], ["線", p.line], ["成功", p.good], ["失敗", p.bad], ["輪郭", p.focus]].map((v) => swatch(...v)).join("")}</ul></div>`;
+}
+document.getElementById("list").innerHTML = Object.values(ThemeColor.THEMES)
+  .map((t) => `<section class="theme"><h2>${t.name}</h2><div class="pair">${card(t, "light")}${card(t, "dark")}</div></section>`)
+  .join("");
+document.getElementById("list").addEventListener("click", (e) => e.target.closest("a") && e.preventDefault());
+</script>
+</body>
+</html>
