@@ -1,10 +1,10 @@
-// plastic-ui.js と plastic-ui.css をブラウザーで動かしてテストする。
+// proto.js と proto.css をブラウザーで動かしてテストする。
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { browserTests } from "../scripts/browser.mjs";
 
 const read = (name) => readFileSync(new URL(`./${name}`, import.meta.url), "utf8");
-const [library, style] = [read("plastic-ui.js"), read("plastic-ui.css")];
+const [library, style] = [read("proto.js"), read("proto.css")];
 const icon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16"/></svg>';
 const radios = (name, items, at) =>
   items
@@ -58,12 +58,12 @@ async function start(page) {
     window.$ = (id) => document.getElementById(id);
     window.number = (el, name) => +el.style.getPropertyValue(name);
     window.log = [];
-    PlasticUI.groove($("nav"), { pick: (k) => log.push(["nav", k]) });
-    PlasticUI.rail($("rail"), {
+    Proto.groove($("nav"), { pick: (k) => log.push(["nav", k]) });
+    Proto.rail($("rail"), {
       items: ["うみ", "もり", "まち", "はな", "そら"],
       pick: (k) => log.push(["rail", k]),
     });
-    PlasticUI.ring($("orb"), {
+    Proto.ring($("orb"), {
       items: [
         ["ペン", ["細い", "太い"]],
         ["消す", ["小", "中", "大"]],
@@ -71,11 +71,11 @@ async function start(page) {
       ],
       pick: (value) => log.push(["ring", ...value]),
     });
-    PlasticUI.hold($("erase").parentNode, {
+    Proto.hold($("erase").parentNode, {
       cancel: () => log.push(["cancel"]),
       done: () => log.push(["done"]),
     });
-    PlasticUI.bar({
+    Proto.bar({
       box: $("bar"),
       top: $("top"),
       sound: $("snd"),
@@ -84,12 +84,12 @@ async function start(page) {
       link: $("share"),
       url: () => "https://example.com/?q=海",
     });
-    PlasticUI.init();
-    PlasticUI.slip($("long"));
+    Proto.init();
+    Proto.slip($("long"));
     Object.defineProperty(navigator, "clipboard", {
       value: { writeText: async (words) => log.push(["copy", words]) },
     });
-    PlasticUI.copy($("value"));
+    Proto.copy($("value"));
   });
 }
 const check = browserTests({ html: pageHtml, start });
@@ -172,7 +172,7 @@ check("スイッチ・チェックボックス: 押すとオンになり、無�
   assert.deepEqual(await state(), [1, 1]);
   await page.evaluate(() => {
     $("sw").firstElementChild.disabled = true;
-    PlasticUI.sync();
+    Proto.sync();
   });
   await page.waitForTimeout(300);
   assert.equal((await state())[0], 0);
@@ -185,7 +185,7 @@ check("スライダー: 25% ごとに吸い付き、無効な間は平らにな�
   assert.equal(await page.evaluate(() => number($("fader"), "--v")), 0.25);
   await page.evaluate(() => {
     $("fader").firstElementChild.disabled = true;
-    PlasticUI.sync();
+    Proto.sync();
   });
   assert.ok(await page.evaluate(() => $("fader").classList.contains("flat")));
 });
@@ -252,7 +252,7 @@ check(
   async (page) => {
     await page.evaluate(() => {
       $("save").onclick = () => log.push(["save"]);
-      PlasticUI.lock($("save"), "先に写真を選んでください");
+      Proto.lock($("save"), "先に写真を選んでください");
     });
     await page.click("#save", { force: true });
     await page.waitForTimeout(300);
@@ -261,7 +261,7 @@ check(
     assert.equal(await page.evaluate(() => document.activeElement.id), "save");
     await page.keyboard.press("Enter");
     assert.deepEqual(await log(page), []);
-    await page.evaluate(() => PlasticUI.lock($("save"), ""));
+    await page.evaluate(() => Proto.lock($("save"), ""));
     await page.click("#save");
     assert.deepEqual(await log(page), [["save"]]);
   },
@@ -270,14 +270,14 @@ check(
   "お知らせ: 操作の結果は自動で消え、それ以外は閉じるまで残って件数を表示する",
   async (page) => {
     const words = () => page.evaluate(() => document.querySelector(".notice.on")?.innerText ?? "");
-    await page.evaluate(() => PlasticUI.notice.show({ words: "短い文", ms: 300 }));
+    await page.evaluate(() => Proto.notice.show({ words: "短い文", ms: 300 }));
     await page.waitForTimeout(200);
     assert.match(await words(), /短い文/);
     await page.waitForTimeout(600);
     assert.equal(await words(), "");
     await page.evaluate(() => {
-      for (const words of ["一つ目", "二つ目"]) PlasticUI.notice.show({ words, stay: true });
-      PlasticUI.notice.show({
+      for (const words of ["一つ目", "二つ目"]) Proto.notice.show({ words, stay: true });
+      Proto.notice.show({
         words: "つながりません",
         kind: "bad",
         label: "再試行",
@@ -299,7 +299,7 @@ check("お知らせ: 「再試行」が付いていても同じ時間で消え�
   const on = () => page.locator(".notice.on").count();
   const show = (more) =>
     page.evaluate(
-      (more) => PlasticUI.notice.show({ words: "失敗", label: "再試行", go: () => {}, ...more }),
+      (more) => Proto.notice.show({ words: "失敗", label: "再試行", go: () => {}, ...more }),
       more,
     );
   await show({}); // 3072 + 128 × 2 = 3328ms
@@ -319,7 +319,7 @@ check("お知らせ: 「再試行」が付いていても同じ時間で消え�
   assert.equal(await on(), 1);
 });
 check("お知らせ: ホバー中は消えない", async (page) => {
-  await page.evaluate(() => PlasticUI.notice.show({ words: "コピーしました", ms: 700 }));
+  await page.evaluate(() => Proto.notice.show({ words: "コピーしました", ms: 700 }));
   await page.hover(".notice p");
   await page.waitForTimeout(1200);
   assert.equal(await page.locator(".notice.on").count(), 1);
@@ -365,8 +365,8 @@ check(
 check("音・動き・明暗: 変更した設定を保存し、次に開いたときも使う", async (page) => {
   const state = () =>
     page.evaluate(() => [
-      PlasticUI.sound,
-      PlasticUI.calm,
+      Proto.sound,
+      Proto.calm,
       document.documentElement.classList.contains("dim"),
       ...["snd", "move", "room"].map((id) => $(id).firstElementChild.checked),
     ]);
@@ -393,7 +393,7 @@ check(
 );
 check("完了を表示しても、ボタンの大きさは変わらない", async (page) => {
   const before = await page.locator("#save").boundingBox();
-  await page.evaluate(() => PlasticUI.done($("save"), "保存しました"));
+  await page.evaluate(() => Proto.done($("save"), "保存しました"));
   await page.waitForTimeout(300);
   assert.deepEqual(await page.locator("#save").boundingBox(), before);
   assert.equal(await page.evaluate(() => number($("save"), "--d")), 1);
@@ -443,8 +443,8 @@ check("ダークモードとグレーの配色: 文字とアイコンのコン�
     const low = [];
     for (const dim of [false, true])
       for (const tone of ["one", "gray"]) {
-        PlasticUI.dim(dim);
-        PlasticUI.tone(tone);
+        Proto.dim(dim);
+        Proto.tone(tone);
         await new Promise((resolve) => setTimeout(resolve, 350));
         const css = getComputedStyle(document.documentElement);
         for (const [a, b] of pairs) {
@@ -470,12 +470,12 @@ check(
     await page.addScriptTag({ content: library });
     await page.waitForTimeout(400);
     assert.equal(await dark(), false, "指定しなければライトモードのまま");
-    assert.equal(await page.evaluate(() => PlasticUI.dim("auto")), true);
+    assert.equal(await page.evaluate(() => Proto.dim("auto")), true);
     await page.waitForTimeout(400);
     assert.equal(await dark(), true);
     await set("light");
     assert.equal(await dark(), false);
-    await page.evaluate(() => PlasticUI.dim(true));
+    await page.evaluate(() => Proto.dim(true));
     await set("dark");
     await set("light");
     assert.equal(await dark(), true);

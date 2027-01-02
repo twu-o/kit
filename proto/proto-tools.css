@@ -1,7 +1,7 @@
-/* plastic-tools.css  詳細な入力・表・編集ツール・グラフの部品と、コンパクト版（.mini）。
-   plastic-ui.css・plastic-ops.css の後に読み込む。動きは plastic-tools.js
+/* proto-tools.css  詳細な入力・表・編集ツール・グラフの部品と、コンパクト版（.mini）。
+   proto.css・proto-ops.css の後に読み込む。動きは proto-tools.js
 
-   縁のルールは plastic-ui.css と同じ（1 つの部品に付ける縁は 1 つだけ） */
+   縁のルールは proto.css と同じ（1 つの部品に付ける縁は 1 つだけ） */
 
 :where(.number, .numbers, .combo, .color, .datetime, .table, .fold, .code-field),
 :where(.shapes, .beats, .waveform, .panes, .toolbar, .cards, .chart, .code, .code *),

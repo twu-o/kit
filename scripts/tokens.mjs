@@ -1,5 +1,5 @@
 // 色と数値を計算し、1 つの一覧（tokens.json の内容）にまとめる。
-// 計算のルールは docs/foundations.md、色の式は color/color.js、Proto の色は plastic-ui/plastic-ui.css。
+// 計算のルールは docs/foundations.md、色の式は color/color.js、Proto の色は proto/proto.css。
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 
@@ -46,10 +46,10 @@ function themeOf(theme) {
 
 // Proto の色は CSS で定義しているので、CSS の変数から読み取る
 function protoOf() {
-  const css = readFileSync(new URL("../plastic-ui/plastic-ui.css", import.meta.url), "utf8");
+  const css = readFileSync(new URL("../proto/proto.css", import.meta.url), "utf8");
   const colors = (selector) => {
     const from = css.indexOf(`\n${selector} {`);
-    if (from < 0) throw new Error(`plastic-ui.css に ${selector} がありません`);
+    if (from < 0) throw new Error(`proto.css に ${selector} がありません`);
     const block = css.slice(from, css.indexOf("\n}", from));
     return Object.fromEntries(
       [...block.matchAll(/^ {2}--([\w-]+): (#[0-9a-f]{3,8});/gm)].map(([, name, color]) => [

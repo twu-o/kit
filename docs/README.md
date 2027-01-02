@@ -18,7 +18,7 @@
 
 内容が食い違っている場合は、番号の小さいものに合わせてほかを修正します。
 
-1. 色は [`color/`](../color/README.md) の計算式。Proto の見た目は [`plastic-ui/plastic-ui.css`](../plastic-ui/plastic-ui.css)
+1. 色は [`color/`](../color/README.md) の計算式。Proto の見た目は [`proto/proto.css`](../proto/proto.css)
 2. そのほかの値は、計算式から生成した [`tokens.json`](../tokens.json)
 3. ドキュメントの説明
 

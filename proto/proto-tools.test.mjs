@@ -1,11 +1,11 @@
-// plastic-tools.js と plastic-tools.css（詳細な入力・表・編集ツール・グラフ・コンパクト版）を、ブラウザーで動かしてテストする。
+// proto-tools.js と proto-tools.css（詳細な入力・表・編集ツール・グラフ・コンパクト版）を、ブラウザーで動かしてテストする。
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { browserTests } from "../scripts/browser.mjs";
 
 const read = (name) => readFileSync(new URL(`./${name}`, import.meta.url), "utf8");
-const scripts = ["plastic-ui.js", "plastic-ops.js", "plastic-tools.js"].map(read);
-const style = ["plastic-ui.css", "plastic-ops.css", "plastic-tools.css"].map(read).join("");
+const scripts = ["proto.js", "proto-ops.js", "proto-tools.js"].map(read);
+const style = ["proto.css", "proto-ops.css", "proto-tools.css"].map(read).join("");
 
 const pageHtml = `<!DOCTYPE html><html lang="ja" class="one"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><style>${style}</style>
@@ -36,7 +36,7 @@ say("海");</code></pre></div>
 async function start(page) {
   for (const content of scripts) await page.addScriptTag({ content });
   await page.evaluate(() => {
-    const P = PlasticUI;
+    const P = Proto;
     const icon = '<path d="M4 12h16"/>';
     window.$ = (id) => document.getElementById(id);
     window.log = [];
@@ -290,7 +290,7 @@ check("お知らせ: 1 件だけ表示・文字列を HTML として扱わない
   const shown = () => page.locator(".notice.on").count();
   const show = () =>
     page.evaluate(() =>
-      PlasticUI.notice.show({ words: "<i>失敗</i>", label: "再試行", go: () => log.push(["go"]) }),
+      Proto.notice.show({ words: "<i>失敗</i>", label: "再試行", go: () => log.push(["go"]) }),
     );
   await show();
   await page.waitForTimeout(300);

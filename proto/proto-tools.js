@@ -1,8 +1,8 @@
-/* Proto の、詳細な入力・表・編集ツール・グラフの部品。plastic-ops.js の後に読み込むと、PlasticUI に追加される */
+/* Proto の、詳細な入力・表・編集ツール・グラフの部品。proto-ops.js の後に読み込むと、Proto に追加される */
 (() => {
   "use strict";
   if (typeof document === "undefined") return;
-  const UI = window.PlasticUI;
+  const UI = window.Proto;
   const { magnet, tell, tick, clack, grab, lock, copy, memory, short, kit } = UI;
   const {
     CHECK,
@@ -216,7 +216,7 @@
     const all = groups.flatMap(([, items]) => items.map((item) => [item].flat()));
     const names = all.map(([name]) => name);
     const keys = all.map((words) => plain(words.join(" ")));
-    const id = `plastic-combo-${++ids}`;
+    const id = `proto-combo-${++ids}`;
     const button = make(
       `<button type="button" class="dent key" aria-haspopup="listbox" aria-expanded="false"><span class="lb"></span>${glyph(TURN)}</button>`,
     );
@@ -978,7 +978,7 @@
     const inner = el.children[1];
     const key = el.id && `fold.${el.id}`;
     let open = (key && memory.get(key)) ?? button.getAttribute("aria-expanded") !== "false";
-    inner.id ||= `plastic-fold-${++ids}`;
+    inner.id ||= `proto-fold-${++ids}`;
     inner.setAttribute("role", "region");
     inner.setAttribute("aria-label", button.textContent.trim());
     button.setAttribute("aria-controls", inner.id);
@@ -2171,7 +2171,7 @@
   function cards(box, { label = "数字", items, value = 0, pick }) {
     box.setAttribute("role", "radiogroup");
     box.setAttribute("aria-label", label);
-    const group = `plastic-cards-${++ids}`;
+    const group = `proto-cards-${++ids}`;
     const all = items.map((name, i) => {
       const el = make(
         `<label><input class="vh" type="radio" name="${group}"><span class="it"><small></small><b class="n"></b><span class="trend"></span></span></label>`,
