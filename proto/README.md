@@ -2,22 +2,22 @@
 
 **Proto** は、白いプラスチック調の UI コンポーネントです。操作する部分がくぼみ、中のチップが磁石のように動きます。ほかのライブラリは不要です。作品のスタイルは、Proto と Enamel から選びます。
 
-| ファイル                                | 内容                                                                                                      |
-| --------------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| `plastic-ui.css`・`plastic-ui.js`       | 基本の部品、お知らせ、上の帯。見た目は CSS、動きは JS。必ず両方を読み込む                                 |
-| `plastic-ops.css`・`plastic-ops.js`     | 読み込み表示と操作の部品 38 種類。使う場合だけ、上の 2 つの後に読み込む                                   |
-| `plastic-tools.css`・`plastic-tools.js` | 数値入力・表・図形の編集・グラフなどの部品 13 種類と、コンパクト版。使う場合だけ、上の 4 つの後に読み込む |
-| `index.html`                            | デモ。部品、ナビゲーションとツールバー 13 種、画面の例、使い方                                            |
-| `sample/`                               | デモページ用のファイル。作品では使わない                                                                  |
-| `plastic-*.test.mjs`（3 つ）            | ブラウザーを使ったテスト                                                                                  |
+| ファイル                            | 内容                                                                                                      |
+| ----------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| `proto.css`・`proto.js`             | 基本の部品、お知らせ、上の帯。見た目は CSS、動きは JS。必ず両方を読み込む                                 |
+| `proto-ops.css`・`proto-ops.js`     | 読み込み表示と操作の部品 38 種類。使う場合だけ、上の 2 つの後に読み込む                                   |
+| `proto-tools.css`・`proto-tools.js` | 数値入力・表・図形の編集・グラフなどの部品 13 種類と、コンパクト版。使う場合だけ、上の 4 つの後に読み込む |
+| `index.html`                        | デモ。部品、ナビゲーションとツールバー 13 種、画面の例、使い方                                            |
+| `sample/`                           | デモページ用のファイル。作品では使わない                                                                  |
+| `proto-*.test.mjs`（3 つ）          | ブラウザーを使ったテスト                                                                                  |
 
 ## 使い方
 
 バージョンを指定して読み込みます。下の例のファイル名の前に、[読み込み方](../README.md#読み込み方) の URL を付けてください。
 
 ```html
-<link rel="stylesheet" href="plastic-ui.css" />
-<script src="plastic-ui.js"></script>
+<link rel="stylesheet" href="proto.css" />
+<script src="proto.js"></script>
 
 <button class="dent key pill goal" id="add">追加</button>
 <div class="hold" id="keep"><button class="dent key" aria-label="保存">アイコン</button></div>
@@ -28,7 +28,7 @@
 </div>
 
 <script>
-  const UI = PlasticUI;
+  const UI = Proto;
   UI.init(); // HTML だけで書いた部品を初期化する
   add.onclick = () => UI.done(add, "追加しました"); // 文字がチェックに変わる。文言はスクリーンリーダー向け
   UI.hold(keep, { done: () => UI.notice.show({ words: "保存しました", kind: "good" }) }); // 保存は長押し
@@ -37,7 +37,7 @@
 
 - フォントは、文字に Zen Kaku Gothic New、値が変わる数字（`.n`）に M PLUS 1p を想定しています。フォントは作品側で読み込みます（`index.html` の `<head>` を参照）。
 - 配色は `<html>` のクラスで指定します。`one`（1 色。標準）、`gray`（グレー）、指定なし（部品ごとの `--chip`）の 3 種類です。
-- 音・動き・明暗のボタンは、上の帯の右端に並べ、`PlasticUI.bar({ … })` に渡します。変更した設定は保存され、次に開いたときも使われます。初期値は、音が `checked` 属性（オンにするかは作品ごとに選ぶ）、動きと明暗が OS の設定です。`<html data-theme="dark">` のような指定があれば、そちらを優先します。
+- 音・動き・明暗のボタンは、上の帯の右端に並べ、`Proto.bar({ … })` に渡します。変更した設定は保存され、次に開いたときも使われます。初期値は、音が `checked` 属性（オンにするかは作品ごとに選ぶ）、動きと明暗が OS の設定です。`<html data-theme="dark">` のような指定があれば、そちらを優先します。
 - 最初の描画の前に明暗と動きの設定を適用するため、`<head>` の先頭に次のスクリプトを書きます。
 
   ```html
@@ -58,7 +58,7 @@
   </script>
   ```
 
-- ボタンを置かない場合は、`PlasticUI.dim(true / false / "auto")`、`PlasticUI.still(true / false / "auto")`、`PlasticUI.sound = true` で直接設定します。
+- ボタンを置かない場合は、`Proto.dim(true / false / "auto")`、`Proto.still(true / false / "auto")`、`Proto.sound = true` で直接設定します。
 - 同じオリジンに複数の作品を置くと、この 3 つの設定は作品間で共有されます。
 
 ### 上の帯
@@ -77,7 +77,7 @@
 <button class="dent key sq round totop" id="up" aria-label="一番上へ">アイコン</button>
 
 <script>
-  PlasticUI.bar({ box: bar, top: up, sound, still, dim, link, url, changed });
+  Proto.bar({ box: bar, top: up, sound, still, dim, link, url, changed });
 </script>
 ```
 
@@ -100,27 +100,27 @@ HTML を書いて `init()` を呼ぶと動く部品:
 
 JavaScript で内容や処理を渡す部品:
 
-| 部品                       | 書き方                                                                                                                              |
-| -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| ナビゲーション・ツールバー | `PlasticUI.groove(box, { at, pick(番号, ms, 向き), again })`。中は `<button class="it">`、縦は `vt`                                 |
-| 横スクロール               | `PlasticUI.rail(box, { items, labels, at, pick, prev, next })`                                                                      |
-| 数字のドラム               | `PlasticUI.wheel(box, { max, value, hold, land })`                                                                                  |
-| 縦のスライダー             | `PlasticUI.vfader(box, { value, stops, step, text, input })`                                                                        |
-| 増減                       | `PlasticUI.counter(box, { min, max, value, input })`。押し続けると連続して変わる                                                    |
-| リング状のメニュー         | `PlasticUI.ring(box, { items: [["ペン", ["細い", "太い"]]], value, label, pick })`                                                  |
-| 長押し                     | `PlasticUI.hold(box, { start, cancel, done })`。元に戻す・削除・送信・保存だけに使う。1024ms で確定する。ツールチップは表示されない |
-| 完了の表示                 | `PlasticUI.done(button, "コピーしました")`                                                                                          |
-| 進み具合                   | `PlasticUI.gauge(button)` の `start`・`set(0〜1)`・`done`・`stop`、四角を並べた表示は `PlasticUI.dots(box, 0〜1)`                   |
-| 個別のオン・オフ           | `<button aria-pressed>` を `PlasticUI.press(button)` で切り替える                                                                   |
-| 無効                       | `PlasticUI.lock(el, "先に写真を選んでください")`。押すと、この文言がお知らせに表示される。`""` で解除する                           |
-| お知らせ                   | `PlasticUI.notice.show({ words, kind, label, go, stay })`。下の「お知らせ」を参照                                                   |
-| コピー                     | `PlasticUI.copy(button, { words, select, say })`。カラーコードや ID は、値そのものをボタンの文字にする                              |
-| 長い文字列                 | `PlasticUI.slip(el)`。折り返しや省略をせず、欄の中で横にスクロールする。続きがある側の端がぼける                                    |
+| 部品                       | 書き方                                                                                                                          |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| ナビゲーション・ツールバー | `Proto.groove(box, { at, pick(番号, ms, 向き), again })`。中は `<button class="it">`、縦は `vt`                                 |
+| 横スクロール               | `Proto.rail(box, { items, labels, at, pick, prev, next })`                                                                      |
+| 数字のドラム               | `Proto.wheel(box, { max, value, hold, land })`                                                                                  |
+| 縦のスライダー             | `Proto.vfader(box, { value, stops, step, text, input })`                                                                        |
+| 増減                       | `Proto.counter(box, { min, max, value, input })`。押し続けると連続して変わる                                                    |
+| リング状のメニュー         | `Proto.ring(box, { items: [["ペン", ["細い", "太い"]]], value, label, pick })`                                                  |
+| 長押し                     | `Proto.hold(box, { start, cancel, done })`。元に戻す・削除・送信・保存だけに使う。1024ms で確定する。ツールチップは表示されない |
+| 完了の表示                 | `Proto.done(button, "コピーしました")`                                                                                          |
+| 進み具合                   | `Proto.gauge(button)` の `start`・`set(0〜1)`・`done`・`stop`、四角を並べた表示は `Proto.dots(box, 0〜1)`                       |
+| 個別のオン・オフ           | `<button aria-pressed>` を `Proto.press(button)` で切り替える                                                                   |
+| 無効                       | `Proto.lock(el, "先に写真を選んでください")`。押すと、この文言がお知らせに表示される。`""` で解除する                           |
+| お知らせ                   | `Proto.notice.show({ words, kind, label, go, stay })`。下の「お知らせ」を参照                                                   |
+| コピー                     | `Proto.copy(button, { words, select, say })`。カラーコードや ID は、値そのものをボタンの文字にする                              |
+| 長い文字列                 | `Proto.slip(el)`。折り返しや省略をせず、欄の中で横にスクロールする。続きがある側の端がぼける                                    |
 
 - 動きの基本関数（`magnet`・`pull`・`grab`・`fly`）も使えます。新しい部品も、位置を 1 つの数値で管理し、色や印をその数値から計算する構造にします。
 - ドラッグする部品の中の文字を JavaScript で書き換える場合は、その文字に `pointer-events: none` を付けます（Firefox では、タッチ中の要素が置き換わると、以降のイベントが届かなくなります）。
-- プログラムから値を変更した後は、`PlasticUI.sync()` を呼びます。
-- 部品を無効にするときは、`disabled` ではなく `PlasticUI.lock()` を使います。`disabled` では、キーボードでフォーカスできず、無効な理由も伝えられません。
+- プログラムから値を変更した後は、`Proto.sync()` を呼びます。
+- 部品を無効にするときは、`disabled` ではなく `Proto.lock()` を使います。`disabled` では、キーボードでフォーカスできず、無効な理由も伝えられません。
 - 長い文章は `<div class="prose">` に入れます。両端揃え、段落の間隔、リンクの下線と色が適用されます。
 - アイコンは線で描き、オンの間だけ塗ります。塗る部分に `class="body"`、塗りの上に残す線に `class="cut"` を付けます。
 - アイコンだけのボタンには `aria-label` を付けます。長押し・ホバー・フォーカスのときに、その名前がツールチップで表示され、Esc で閉じます。隣のボタンに移ると、ツールチップも滑らかに移動します。長押しで実行するボタン（`hold`）にはツールチップが表示されないため、見て意味がわかるアイコンを使います。
@@ -141,19 +141,19 @@ JavaScript で内容や処理を渡す部品:
 
 ## 読み込み表示と操作の部品
 
-`plastic-ops.css` と `plastic-ops.js` を追加で読み込むと使えます。
+`proto-ops.css` と `proto-ops.js` を追加で読み込むと使えます。
 
 ```html
-<link rel="stylesheet" href="plastic-ui.css" />
-<link rel="stylesheet" href="plastic-ops.css" />
-<script src="plastic-ui.js"></script>
-<script src="plastic-ops.js"></script>
+<link rel="stylesheet" href="proto.css" />
+<link rel="stylesheet" href="proto-ops.css" />
+<script src="proto.js"></script>
+<script src="proto-ops.js"></script>
 
 <button class="dent key pill goal" id="send">送信</button>
 
 <script>
-  PlasticUI.init();
-  const wait = PlasticUI.work(send);
+  Proto.init();
+  const wait = Proto.work(send);
   send.onclick = async () => {
     wait.start("送信しています"); // 文言はスクリーンリーダーだけに伝える
     try {
@@ -166,7 +166,7 @@ JavaScript で内容や処理を渡す部品:
 </script>
 ```
 
-「HTML のみ」の部品は `init()` で動きます。ほかは `PlasticUI.名前(要素, { … })` で作ります。必要な HTML は、`plastic-ops.js` の各関数のコメントと、デモページにあります。
+「HTML のみ」の部品は `init()` で動きます。ほかは `Proto.名前(要素, { … })` で作ります。必要な HTML は、`proto-ops.js` の各関数のコメントと、デモページにあります。
 
 読み込み（8 種類）:
 
@@ -225,32 +225,32 @@ JavaScript で内容や処理を渡す部品:
 | ダイアログ・ボトムシート | `dialog(el, { from })`                        | `<dialog class="board dialog">`。ボトムシートにするには `sheet` も付ける。閉じるボタンが付き、外側のクリックと Esc でも閉じる。`open()`・`close()` |
 | 押した位置のメニュー     | `pressmenu(box, { items, pick })`             | クリックで開く。右クリックではブラウザー標準のメニューが開く                                                                                       |
 | キーボードショートカット | `keys([{ key: "z", name: "元に戻す", run }])` | Ctrl（Mac は ⌘）と組み合わせて使う。Ctrl+/ で一覧を開く                                                                                            |
-| ツールチップ             | `aria-label` を付けたアイコンボタン           | HTML のみ（`plastic-ui.js` に含まれる）                                                                                                            |
+| ツールチップ             | `aria-label` を付けたアイコンボタン           | HTML のみ（`proto.js` に含まれる）                                                                                                                 |
 | ページ送り               | `pages(box, { pager, pick })`                 | `go(番号)`                                                                                                                                         |
 | ステップ表示             | `stepper(box, { items })`                     | `go(番号)`。配送状況などの表示専用。入力フォームを段階に分ける用途には使わない                                                                     |
 
 - どの部品も、タッチ・マウス・キーボードで操作できます。ただし、「スワイプできる行」と「スライドして決定」は、タッチとマウスではドラッグが必要です。同じ画面に、押すだけで操作できる方法（メニューなど）も用意してください。
 - 削除・送信・保存・元に戻すは、確認ダイアログを使わず、長押しで確定します。削除したデータは、画面の決まった場所に常に表示する「元に戻す」（長押し）と Ctrl+Z で戻せるようにします。
 - 処理中・完了・エラーの表示で、部品の大きさや周囲のレイアウトは変わりません。処理中にもう一度押しても受け付けません。
-- 大きな数は `PlasticUI.short(1234)` で短縮します（`1.2k`。4 文字以内）。単位を付ける場合は `short(1234, "B")`（`1.2 kB`）とします。
+- 大きな数は `Proto.short(1234)` で短縮します（`1.2k`。4 文字以内）。単位を付ける場合は `short(1234, "B")`（`1.2 kB`）とします。
 
 ## 表・図形の編集・グラフなどの部品とコンパクト版
 
-`plastic-tools.css` と `plastic-tools.js` を追加で読み込むと使えます。`plastic-ops` の部品を使っているため、必ずその後に読み込みます。
+`proto-tools.css` と `proto-tools.js` を追加で読み込むと使えます。`proto-ops` の部品を使っているため、必ずその後に読み込みます。
 
 ```html
-<link rel="stylesheet" href="plastic-ui.css" />
-<link rel="stylesheet" href="plastic-ops.css" />
-<link rel="stylesheet" href="plastic-tools.css" />
-<script src="plastic-ui.js"></script>
-<script src="plastic-ops.js"></script>
-<script src="plastic-tools.js"></script>
+<link rel="stylesheet" href="proto.css" />
+<link rel="stylesheet" href="proto-ops.css" />
+<link rel="stylesheet" href="proto-tools.css" />
+<script src="proto.js"></script>
+<script src="proto-ops.js"></script>
+<script src="proto-tools.js"></script>
 
 <div class="dent field number" id="wide"></div>
 
 <script>
-  PlasticUI.init();
-  const width = PlasticUI.number(wide, {
+  Proto.init();
+  const width = Proto.number(wide, {
     label: "幅",
     unit: "px",
     min: 1,
@@ -260,7 +260,7 @@ JavaScript で内容や処理を渡す部品:
 </script>
 ```
 
-「折りたたみ」だけは `init()` で動きます。ほかは、要素を置いて `PlasticUI.名前(要素, { … })` で作ります。
+「折りたたみ」だけは `init()` で動きます。ほかは、要素を置いて `Proto.名前(要素, { … })` で作ります。
 
 詳細な入力（4 種類）:
 
@@ -276,7 +276,7 @@ JavaScript で内容や処理を渡す部品:
 | 部品             | 置く要素                              | 作り方                                                                                 | 機能・備考                                                                                                                                                   |
 | ---------------- | ------------------------------------- | -------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | 表               | `<div class="dent table">`            | `table(box, { label, columns: [{ key, label, edit, show }], rows, change, remember })` | 見出しでの並べ替えと、セルの編集ができる。見出し行は上に固定される。`remember` に名前を渡すと並び順を保存する。狭い画面では `minor: true` の列を非表示にする |
-| 折りたたみ       | `<div class="fold">`                  | HTML のみ（書き方は `plastic-tools.js` の関数のコメントを参照）                        | 最初は開いている。`id` を付けると開閉の状態を保存する。ページ内検索でも開く                                                                                  |
+| 折りたたみ       | `<div class="fold">`                  | HTML のみ（書き方は `proto-tools.js` の関数のコメントを参照）                          | 最初は開いている。`id` を付けると開閉の状態を保存する。ページ内検索でも開く                                                                                  |
 | コードブロック   | `<div class="code"><pre><code>`       | `snippet(box)`                                                                         | シンタックスハイライト、行番号、右上のコピーボタン。行番号はコピーされない                                                                                   |
 | コードエディター | `<div class="dent field code-field">` | `code(box, { value, base, label, change })`                                            | `base`（元のコード）から変更した行の番号が濃くなる。シンタックスハイライトとコピーボタンも付く                                                               |
 
@@ -297,7 +297,7 @@ JavaScript で内容や処理を渡す部品:
 | 棒グラフ     | `<div class="dent chart">`        | `chart(box, { label, pick })` の後に `show({ values, axis, top, lines, words, say })` | なぞると、選択中の日を示す白いチップが動く。触れた棒の近くに値が表示される。縦軸は 0 から始まる |
 | コンパクト版 | 親要素に `class="mini"`           | HTML のみ                                                                             | 高さは、マウスでは 32px、タッチでは 48px。`small`・`large` を付けると固定できる                 |
 
-- `PlasticUI.clock(秒)` は、時間を `hh:mm:ss` 形式の文字列に変換します。
+- `Proto.clock(秒)` は、時間を `hh:mm:ss` 形式の文字列に変換します。
 - 数字カードとグラフを連動させる場合は、カードの `pick` でグラフの `show` を呼びます（例: `sample/tools.js`）。
 - 表と図形の編集は、タッチ・マウス・キーボードのどれでも操作できます。
 - コンパクト版は、マウスで操作する、ツールの多い画面だけに使います。
@@ -337,7 +337,7 @@ JavaScript で内容や処理を渡す部品:
 
 ## ほかのルールとの関係
 
-- Proto は、ほかのテーマ（Enamel など）とは別のスタイルです。**色・影・角丸の値は、このフォルダーの `plastic-ui.css` を基準にします。**
+- Proto は、ほかのテーマ（Enamel など）とは別のスタイルです。**色・影・角丸の値は、このフォルダーの `proto.css` を基準にします。**
 - 時間は [`docs/foundations.md`](../docs/foundations.md) の数列（2^k と 3×2^k）から選んでいます。操作への反応は 96〜256ms、特別なエフェクトでも 384ms 以内です（AEL `motion_budget`）。スワイプ後の慣性スクロール（触れると止まる）と、読み込み中に繰り返す動きは、この上限の対象外です。
 - イージングは、ほかのテーマと異なり、磁石のように、ゆっくり始まり、近づくほど速くなって止まるものを使います。
 - 元に戻す・削除・送信・保存は 1024ms の長押しで確定し、途中で離すと何も実行されません（AEL `no_single_tap_destruction`）。

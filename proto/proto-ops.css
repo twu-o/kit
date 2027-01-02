@@ -1,6 +1,6 @@
-/* plastic-ops.css  読み込み・選択・入力・操作・表示と移動の部品。plastic-ui.css の後に読み込む。動きは plastic-ops.js
+/* proto-ops.css  読み込み・選択・入力・操作・表示と移動の部品。proto.css の後に読み込む。動きは proto-ops.js
 
-   縁のルールは plastic-ui.css と同じ（1 つの部品に付ける縁は 1 つだけ）
+   縁のルールは proto.css と同じ（1 つの部品に付ける縁は 1 つだけ）
    操作できない部品（読み込み表示・ステップ表示）は平らにし、色も付けない */
 
 :where(.wait, .skel, .unveil, .refresh, .getter, .status-mark, .menu, .pop, .checks, .cells),

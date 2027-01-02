@@ -1,6 +1,6 @@
-/* 詳細な入力・表・編集ツール・グラフ・コンパクト版のデモ。部品の動きは plastic-tools.js、ここは内容と、押したときの処理だけ */
+/* 詳細な入力・表・編集ツール・グラフ・コンパクト版のデモ。部品の動きは proto-tools.js、ここは内容と、押したときの処理だけ */
 {
-  const P = PlasticUI;
+  const P = Proto;
   const { $, wait } = Art;
   const yen = (v) => `¥${v.toLocaleString("ja-JP")}`;
   const good = (words) => P.notice.show({ words, kind: "good" });

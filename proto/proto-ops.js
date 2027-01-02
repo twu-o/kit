@@ -1,9 +1,9 @@
-/* Proto の、読み込み・選択・入力・操作・表示と移動の部品。plastic-ui.js の後に読み込むと、PlasticUI に追加される。
+/* Proto の、読み込み・選択・入力・操作・表示と移動の部品。proto.js の後に読み込むと、Proto に追加される。
    時間のかかる処理では Promise を受け取り、処理中の状態と結果を部品の中に表示する。失敗したときは、お知らせ（notice）も短く表示する */
 (() => {
   "use strict";
   if (typeof document === "undefined") return;
-  const UI = window.PlasticUI;
+  const UI = window.Proto;
   const { magnet, tell, tick, clack, chime, done, grab, lock, notice, kit } = UI;
   const { ENDS, MORE, X, clamp, wrap, half, setNumber, CHECK, CROSS, TURN, change, appear } = kit;
   const { isOff, stick, roller, capture, latch, icon, glyph, make, text, word, flash } = kit;
@@ -64,7 +64,7 @@
 
   // ════ 読み込み中 ════
 
-  // ── ボタンの処理中表示 ── const w = PlasticUI.work(button); w.start("送信しています"); …; w.done("送信しました") か w.fail("送信できませんでした")
+  // ── ボタンの処理中表示 ── const w = Proto.work(button); w.start("送信しています"); …; w.done("送信しました") か w.fail("送信できませんでした")
   // 処理中と、完了の表示が出ている間は、もう一度押しても受け付けない。fail はお知らせにも「再試行」を付ける
   // チップの左右の端を別々に動かす。先に動く端に、もう一方の端が引き寄せられる
   function work(button) {
@@ -395,7 +395,7 @@
     const ROW = 48;
     const n = items.length;
     const choosing = current() >= 0;
-    const id = `plastic-list-${++ids}-`;
+    const id = `proto-list-${++ids}-`;
     const list = make(
       `<div class="options" role="${choosing ? "listbox" : "menu"}"><i class="tile"></i></div>`,
     );
@@ -714,7 +714,7 @@
   }
 
   // ── 色 ── <div class="dent swatches" role="radiogroup" aria-label="色"></div>。items は [["赤", "#fc7e74"], …]
-  function swatches(box, { items, value = 0, name = `plastic-color-${++ids}`, pick }) {
+  function swatches(box, { items, value = 0, name = `proto-color-${++ids}`, pick }) {
     for (const [words, color] of items) {
       const label = make('<label><input class="vh" type="radio"><i></i></label>');
       const input = label.firstElementChild;
@@ -983,7 +983,7 @@
   function help(after, words) {
     const button = make('<button type="button" class="help" aria-expanded="false">?</button>');
     const tip = text("span", words, "help-tip float");
-    tip.id = `plastic-help-${++ids}`;
+    tip.id = `proto-help-${++ids}`;
     tip.setAttribute("role", "status");
     tip.hidden = true;
     button.setAttribute("aria-label", `${after.firstChild.textContent.trim()}の説明`);
@@ -1175,7 +1175,7 @@
     const m = statusMark(field);
     m.draw();
     if (hint) {
-      hint.id ||= `plastic-hint-${++ids}`;
+      hint.id ||= `proto-hint-${++ids}`;
       input.setAttribute("aria-describedby", hint.id);
     }
     function put(leaving) {

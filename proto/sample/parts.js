@@ -1,6 +1,6 @@
-/* タイマー・部品・画面の例のデモ。部品の動きは plastic-ui.js、ここは内容と、押したときの処理だけ */
+/* タイマー・部品・画面の例のデモ。部品の動きは proto.js、ここは内容と、押したときの処理だけ */
 {
-  const P = PlasticUI;
+  const P = Proto;
   const { icon, $ } = Art;
   const two = (n) => String(n).padStart(2, "0");
   const say = (el, text) => {

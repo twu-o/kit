@@ -1,6 +1,6 @@
-/* ナビゲーションとツールバーのデモ 13 種。みぞ・スライダー・動きは plastic-ui.js、ここは配置と画面の内容だけ */
+/* ナビゲーションとツールバーのデモ 13 種。みぞ・スライダー・動きは proto.js、ここは配置と画面の内容だけ */
 {
-  const P = PlasticUI;
+  const P = Proto;
   const { icon, scene, stamp, $, NAMES, COLORS } = Art;
   const { clamp, ENDS } = P.kit;
   let ready = false;

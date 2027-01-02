@@ -1,6 +1,6 @@
 {
   "name": "@twu-o/kit",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "UI コンポーネント（Proto、ui-fx）、配色の計算、デザイントークン",
   "license": "UNLICENSED",
   "repository": {
@@ -12,9 +12,9 @@
     "color/color.js",
     "color/contrast.mjs",
     "color/README.md",
-    "plastic-ui/*.css",
-    "plastic-ui/*.js",
-    "plastic-ui/README.md",
+    "proto/*.css",
+    "proto/*.js",
+    "proto/README.md",
     "ui-fx/*.js",
     "ui-fx/README.md"
   ],
@@ -25,7 +25,7 @@
     "build": "node scripts/build.mjs",
     "check": "node scripts/build.mjs --check",
     "pack:zip": "node scripts/pack.mjs",
-    "test": "node --test \"color/*.test.mjs\" \"scripts/*.test.mjs\" \"ui-fx/*.test.mjs\" \"plastic-ui/*.test.mjs\""
+    "test": "node --test \"color/*.test.mjs\" \"scripts/*.test.mjs\" \"ui-fx/*.test.mjs\" \"proto/*.test.mjs\""
   },
   "devDependencies": {
     "playwright": "1.66.1"

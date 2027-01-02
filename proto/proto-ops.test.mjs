@@ -1,11 +1,11 @@
-// plastic-ops.js と plastic-ops.css（plastic-ui に追加で読み込む部品）を、ブラウザーで動かしてテストする。
+// proto-ops.js と proto-ops.css（proto に追加で読み込む部品）を、ブラウザーで動かしてテストする。
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { browserTests } from "../scripts/browser.mjs";
 
 const read = (name) => readFileSync(new URL(`./${name}`, import.meta.url), "utf8");
-const scripts = ["plastic-ui.js", "plastic-ops.js"].map(read);
-const style = read("plastic-ui.css") + read("plastic-ops.css");
+const scripts = ["proto.js", "proto-ops.js"].map(read);
+const style = read("proto.css") + read("proto-ops.css");
 const icon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16"/></svg>';
 const box = (name, off = "") =>
   `<label class="ck"><input class="vh" type="checkbox"${off}><span class="dent key sq"></span>${name}</label>`;
@@ -44,7 +44,7 @@ const pageHtml = `<!DOCTYPE html><html lang="ja" class="one"><meta charset="utf-
 async function start(page) {
   for (const content of scripts) await page.addScriptTag({ content });
   await page.evaluate(() => {
-    const P = PlasticUI;
+    const P = Proto;
     const later = (ms, value) => new Promise((go) => setTimeout(go, ms, value));
     window.$ = (id) => document.getElementById(id);
     window.number = (id, name) => +$(id).style.getPropertyValue(name);
@@ -214,7 +214,7 @@ check("親子のチェックボックス: 一部だけ選択すると中間の�
 });
 check("アイコンの切り替え: 無効な間はオフになり、有効にするとオンに戻る", async (page) => {
   const lock = async (why) => {
-    await page.evaluate((why) => (PlasticUI.lock($("fav"), why), PlasticUI.sync()), why);
+    await page.evaluate((why) => (Proto.lock($("fav"), why), Proto.sync()), why);
     await page.waitForTimeout(300);
     return page.evaluate(() => number("favKey", "--p"));
   };
@@ -393,7 +393,7 @@ check("ダイアログ内のみぞ: 開く途中でも、チップの大きさ�
     box.className = "dent groove";
     box.innerHTML = '<button class="it">新しい順</button><button class="it">名前順</button>';
     $("ask").prepend(box);
-    PlasticUI.groove(box);
+    Proto.groove(box);
   });
   await page.click("#erase");
   await page.waitForTimeout(400);

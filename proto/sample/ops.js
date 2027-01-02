@@ -1,6 +1,6 @@
-/* 読み込み・選択・入力・操作・表示と移動のデモ。部品の動きは plastic-ops.js、ここは内容と、押したときの処理だけ */
+/* 読み込み・選択・入力・操作・表示と移動のデモ。部品の動きは proto-ops.js、ここは内容と、押したときの処理だけ */
 {
-  const P = PlasticUI;
+  const P = Proto;
   const { stamp, $, wait } = Art;
   const svg = (paths) => `<svg viewBox="0 0 24 24" aria-hidden="true">${paths}</svg>`;
   const PATHS = {

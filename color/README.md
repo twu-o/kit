@@ -30,4 +30,4 @@ const { accent, link, bad } = ThemeColor.make(ThemeColor.THEMES.enamel, { mode: 
 
 `ThemeColor.figma(テーマ)` は、色を変数名ごとに返します（`light/bg/canvas` など 78 個）。Figma の変数と `tokens.json` の `themes` で、同じ名前を使います。コントラスト比の計算結果は [`docs/contrast.md`](../docs/contrast.md) にあります。
 
-Proto では、成功、失敗、リンク、コードの色だけにこの計算を使います。ほかの色は [`plastic-ui/plastic-ui.css`](../plastic-ui/plastic-ui.css) で定義しています。
+Proto では、成功、失敗、リンク、コードの色だけにこの計算を使います。ほかの色は [`proto/proto.css`](../proto/proto.css) で定義しています。

@@ -1,4 +1,4 @@
-/* Proto（白いプラスチック調の UI）の土台と基本の部品。plastic-ui.css と一緒に使う。使い方は README.md
+/* Proto（白いプラスチック調の UI）の土台と基本の部品。proto.css と一緒に使う。使い方は README.md
 
    動きのルール
    - 部品はどれも位置を表す数値を 1 つだけ持つ（magnet）。色・文字の濃さ・アイコンもその数値から決めるので、変化がずれない
@@ -1480,22 +1480,22 @@
       return;
     }
     if (!blurs) {
-      const one = (id, box) => `<filter id="plastic-smear-${id}" ${box}><feGaussianBlur/></filter>`;
+      const one = (id, box) => `<filter id="proto-smear-${id}" ${box}><feGaussianBlur/></filter>`;
       document.body.insertAdjacentHTML(
         "beforeend",
         `<svg width="0" height="0" style="position:absolute" aria-hidden="true">
           ${one("x", 'x="0" width="1" y="0" height="1"')}${one("y", 'x="0" width="1" y="0" height="1"')}</svg>`,
       );
       blurs = {
-        x: document.querySelector("#plastic-smear-x > *"),
-        y: document.querySelector("#plastic-smear-y > *"),
+        x: document.querySelector("#proto-smear-x > *"),
+        y: document.querySelector("#proto-smear-y > *"),
       };
     }
     blurs[axis].setAttribute(
       "stdDeviation",
       axis === "x" ? `${b.toFixed(1)} 0` : `0 ${b.toFixed(1)}`,
     );
-    el.style.filter = `url(#plastic-smear-${axis})`;
+    el.style.filter = `url(#proto-smear-${axis})`;
   }
   let count = 0;
   function rail(box, { items, labels = items, at = 0, pick, prev, next }) {
@@ -2572,7 +2572,7 @@
       };
     };
     if (ear) {
-      const put = (on) => (window.PlasticUI.sound = on);
+      const put = (on) => (window.Proto.sound = on);
       const start = memory.get("sound") ?? ear.querySelector("input").checked;
       put(start);
       wire(ear, "sound", start, put);
@@ -2644,7 +2644,7 @@
     Object.fromEntries(
       Object.entries(parts).map(([name, make]) => [name, (el, options) => of(el, make, options)]),
     );
-  window.PlasticUI = {
+  window.Proto = {
     init,
     sync,
     ...publish({
@@ -2685,7 +2685,7 @@
     tick,
     clack,
     chime,
-    // 部品を追加するための関数（plastic-ops.js と plastic-tools.js が使う）。auto に追加すると、init と sync がまとめて処理する
+    // 部品を追加するための関数（proto-ops.js と proto-tools.js が使う）。auto に追加すると、init と sync がまとめて処理する
     kit: {
       auto: SIMPLE,
       publish,

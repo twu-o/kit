@@ -20,9 +20,9 @@
 <link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap" rel="stylesheet">
 <!-- 数字だけ、どれも同じ幅の書体にする -->
 <link href="https://fonts.googleapis.com/css2?family=M+PLUS+1p:wght@500;700;800&text=0123456789ABCDEF%25%3A%2B%2C.%2F%23%C2%A5%C3%97%E2%88%92&display=swap" rel="stylesheet">
-<link href="plastic-ui.css" rel="stylesheet">
-<link href="plastic-ops.css" rel="stylesheet">
-<link href="plastic-tools.css" rel="stylesheet">
+<link href="proto.css" rel="stylesheet">
+<link href="proto-ops.css" rel="stylesheet">
+<link href="proto-tools.css" rel="stylesheet">
 <link href="sample/sample.css" rel="stylesheet">
 </head>
 <body>
@@ -274,8 +274,8 @@
   <div id="toneSpot"></div>
   <ul class="pal" id="pal"></ul>
   <h3 class="sub">使い方</h3>
-<div class="code" id="code"><pre role="region" aria-label="使い方のコード"><code>&lt;link rel="stylesheet" href="plastic-ui.css"&gt;
-&lt;script src="plastic-ui.js"&gt;&lt;/script&gt;
+<div class="code" id="code"><pre role="region" aria-label="使い方のコード"><code>&lt;link rel="stylesheet" href="proto.css"&gt;
+&lt;script src="proto.js"&gt;&lt;/script&gt;
 
 &lt;!-- 主要なボタン。画面に1つだけ --&gt;
 &lt;button class="dent key pill goal" id="add"&gt;追加&lt;/button&gt;
@@ -292,7 +292,7 @@
 &lt;/div&gt;
 
 &lt;script&gt;
-  const UI = PlasticUI;
+  const UI = Proto;
   UI.init();
   add.onclick = () =&gt; UI.done(add, "追加しました");
   UI.hold(keep, { done: () =&gt; UI.notice.show({ words: "保存しました", kind: "good" }) });
@@ -300,9 +300,9 @@
 </div></section>
 </main>
 <button type="button" class="dent key sq round totop" id="toTop" aria-label="一番上へ" data-icon="top"></button>
-<script src="plastic-ui.js"></script>
-<script src="plastic-ops.js"></script>
-<script src="plastic-tools.js"></script>
+<script src="proto.js"></script>
+<script src="proto-ops.js"></script>
+<script src="proto-tools.js"></script>
 <script src="sample/art.js"></script>
 <script src="sample/parts.js"></script>
 <script src="sample/ops.js"></script>

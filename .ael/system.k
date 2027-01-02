@@ -34,7 +34,7 @@ ael.Invariant("no_single_tap_destruction") {
     title = "1 回のタップで確定しない"
     statement = "元に戻せない操作は、1 回のタップや短い押下では決して確定しない。"
     category = "safety"
-    scope = [ref.component("motion_prototype"), ref.component("plastic_ui")]
+    scope = [ref.component("motion_prototype"), ref.component("proto")]
     description = "長押しは 1024ms linear、引きちぎる操作は限界の位置で 192ms 保持、一括実行はカバー・トグル・実行の 3 段階。代替手段（ボタンや Space・Enter の 1024ms の長押し）にも同じルールを適用する。"
 }
 
@@ -42,7 +42,7 @@ ael.Constraint("motion_budget") {
     title = "動きの時間の上限"
     statement = "通常の操作は 96〜256ms、特別なエフェクトでも 384ms 以内に収め、動きで利用者を待たせない。"
     category = "policy"
-    scope = [ref.component("motion_prototype"), ref.component("ui_fx"), ref.component("plastic_ui")]
+    scope = [ref.component("motion_prototype"), ref.component("ui_fx"), ref.component("proto")]
     description = "時間は移動距離から計算する（24 × √距離 px を、2^k か 3×2^k の近い値にする。最小 96ms、最大 384ms）。位置が変わらない変化（色・不透明度・くぼみ）は 128ms、押下時は 96ms、連続する動きの間隔は 16ms。用途によって変えない。次の時間は上限に含めない: 誤操作を防ぐために利用者が押し続ける時間（長押しの 1024ms、引きちぎる操作の 192ms）、触れると止まる慣性スクロール、停止ボタンのある動き続ける装飾（a11y/checklist.md の H7）。"
 }
 
@@ -50,7 +50,7 @@ ael.Constraint("reduced_motion") {
     title = "動きを減らす設定に従う"
     statement = "利用者が動きを減らす設定にしているときは、位置・大きさ・回転を変えず、色と不透明度の変化だけで結果を示す（時間と長押しの手順は変えない）。"
     category = "compatibility"
-    scope = [ref.component("motion_prototype"), ref.component("ui_fx"), ref.component("plastic_ui")]
+    scope = [ref.component("motion_prototype"), ref.component("ui_fx"), ref.component("proto")]
 }
 
 # ---------- Architecture ----------
@@ -76,9 +76,9 @@ ael.Component("theme_color") {
     description = "デモは color/index.html。成功と失敗の色は、どのテーマでも同じくらい目立つ明るさにする。コントラスト比を検査するツール color/contrast.mjs も含む。"
 }
 
-ael.Component("plastic_ui") {
+ael.Component("proto") {
     title = "Proto（白いプラスチック調の UI）"
-    statement = "plastic-ui/ の plastic-ui.css・plastic-ui.js（基本の部品）と plastic-ops.css・plastic-ops.js（読み込み表示と操作の部品）、plastic-tools.css・plastic-tools.js（数値入力・表・図形の編集・グラフなどの部品とコンパクト版）が、操作する部分がくぼみ、中のチップが磁石のように動く部品を提供する。"
+    statement = "proto/ の proto.css・proto.js（基本の部品）と proto-ops.css・proto-ops.js（読み込み表示と操作の部品）、proto-tools.css・proto-tools.js（数値入力・表・図形の編集・グラフなどの部品とコンパクト版）が、操作する部分がくぼみ、中のチップが磁石のように動く部品を提供する。"
     runtime = "browser_script"
     description = "見た目の値は、この CSS を基準にする。デモは index.html。1 回の操作で確定する「スワイプできる行」とメニューは、元に戻せる操作だけに使う。"
     satisfies = [ref.requirement("reversible_ops_snap"), ref.requirement("irreversible_ops_repel"), ref.requirement("touch_first"), ref.requirement("non_drag_alternative")]
@@ -91,7 +91,7 @@ ael.Component("tokens") {
     runtime = "node_script"
     uses = [
         ael.Use(ref.component("theme_color")) {purpose = "テーマごとの色を計算する"}
-        ael.Use(ref.component("plastic_ui")) {purpose = "Proto の色を CSS から読み取る"}
+        ael.Use(ref.component("proto")) {purpose = "Proto の色を CSS から読み取る"}
     ]
 }
 
@@ -136,14 +136,14 @@ ael.Decision("magnet_metaphor") {
     statement = "操作が元に戻せるかどうかを、磁石の吸着と反発の動きで区別できるようにする。"
     rationale = "危険な操作だけ動きを変えると、文字を読まなくても誤操作に気づける。"
     motivated_by = [ref.requirement("reversible_ops_snap"), ref.requirement("irreversible_ops_repel")]
-    governs = [ref.component("motion_prototype"), ref.component("plastic_ui")]
+    governs = [ref.component("motion_prototype"), ref.component("proto")]
 }
 
 ael.Decision("named_easings") {
     title = "2 種類の名前付きイージング"
     statement = "イージングは tsume と push の 2 種類だけを使い、押し返す動きの行きは push、ほかはすべて tsume にする。"
     rationale = "少数のイージングに名前を付けて使うと、すべてのデモと部品で同じ操作感を保ちやすい。"
-    description = "tsume (.16,1,.3,1) は速く始まり、最後に吸い付くように止まる。push は (.1,.5,.5,1)。長押しの進み具合だけ linear。Proto（plastic_ui）は独自のイージングを使うため、対象外。"
+    description = "tsume (.16,1,.3,1) は速く始まり、最後に吸い付くように止まる。push は (.1,.5,.5,1)。長押しの進み具合だけ linear。Proto（proto）は独自のイージングを使うため、対象外。"
     governs = [ref.component("motion_prototype"), ref.component("ui_fx")]
     motivated_by = [ref.constraint("motion_budget")]
     assumes = [ref.assumption("motion_values_in_sync")]
@@ -151,9 +151,9 @@ ael.Decision("named_easings") {
 
 ael.Decision("source_of_truth_order") {
     title = "説明より値を優先する"
-    statement = "値と説明が食い違っている場合は、色の計算式と plastic-ui.css、tokens.json、docs/ の説明の順に優先する。"
+    statement = "値と説明が食い違っている場合は、色の計算式と proto.css、tokens.json、docs/ の説明の順に優先する。"
     rationale = "値は部品で実際に使われているが、説明は更新漏れが起きやすい。"
-    governs = [ref.component("theme_color"), ref.component("plastic_ui"), ref.component("tokens")]
+    governs = [ref.component("theme_color"), ref.component("proto"), ref.component("tokens")]
 }
 
 ael.Assumption("motion_values_in_sync") {
@@ -173,8 +173,8 @@ impl.Bind(ref.component("theme_color")) {
     owns = [impl.glob("color/**", "計算・デモ・ツール・テスト")]
 }
 
-impl.Bind(ref.component("plastic_ui")) {
-    owns = [impl.glob("plastic-ui/**", "部品・デモ・テスト")]
+impl.Bind(ref.component("proto")) {
+    owns = [impl.glob("proto/**", "部品・デモ・テスト")]
 }
 
 impl.Bind(ref.component("tokens")) {
@@ -182,5 +182,5 @@ impl.Bind(ref.component("tokens")) {
 }
 
 impl.Bind(ref.invariant("no_single_tap_destruction")) {
-    unverified = [impl.Gap {reason = "Proto の長押しは plastic-ui/plastic-ui.test.mjs で確認している。examples/motion-touch.html には自動テストがないため、1 回のタップで確定する不具合を検出できない。"}]
+    unverified = [impl.Gap {reason = "Proto の長押しは proto/proto.test.mjs で確認している。examples/motion-touch.html には自動テストがないため、1 回のタップで確定する不具合を検出できない。"}]
 }
